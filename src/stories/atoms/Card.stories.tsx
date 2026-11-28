@@ -75,7 +75,7 @@ export const ProfileCard: Story = {
     children: (
       <CardContent className="flex items-center gap-4">
         <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-          <span className="text-blue-600 font-semibold">JD</span>
+          <span className="text-blue-700 font-semibold">JD</span>
         </div>
         <div>
           <p className="font-medium text-gray-900">John Doe</p>

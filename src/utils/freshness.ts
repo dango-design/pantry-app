@@ -58,6 +58,6 @@ export function formatExpirationText(expirationDate: string): string {
 // Colors: gray (>7 days), orange (4-7 days), red (<=3 days or expired)
 export const FRESHNESS_COLORS: Record<FreshnessLevel, string> = {
   fresh: '#6B7280',    // Gray - more than 7 days
-  warning: '#F97316',  // Orange - 4-7 days
-  urgent: '#EF4444',   // Red - 3 days or less / expired
+  warning: '#C2410C',  // Orange-700 - 4-7 days (5.2:1 on white)
+  urgent: '#DC2626',   // Red-600 - 3 days or less / expired (4.8:1 on white)
 }

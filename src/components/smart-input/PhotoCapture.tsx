@@ -107,8 +107,8 @@ export function PhotoCapture({ onCapture, onCancel, title = 'Take photo' }: Phot
     <div className="fixed inset-0 z-50 bg-black">
       {/* Header */}
       <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-black/50 to-transparent">
-        <button onClick={handleCancel} className="p-2 text-white">
-          <X className="h-6 w-6" />
+        <button type="button" onClick={handleCancel} className="p-2 text-white" aria-label="Close camera">
+          <X className="h-6 w-6" aria-hidden="true" />
         </button>
         <h2 className="text-white font-medium">{title}</h2>
         <div className="w-10" />
@@ -177,14 +177,18 @@ export function PhotoCapture({ onCapture, onCancel, title = 'Take photo' }: Phot
           <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/50 to-transparent">
             <div className="flex items-center justify-center gap-8">
               <button
+                type="button"
                 onClick={switchCamera}
+                aria-label="Switch camera"
                 className="p-4 bg-white/20 rounded-full"
               >
-                <RotateCw className="h-6 w-6 text-white" />
+                <RotateCw className="h-6 w-6 text-white" aria-hidden="true" />
               </button>
 
               <button
+                type="button"
                 onClick={capturePhoto}
+                aria-label="Take photo"
                 className="w-20 h-20 bg-white rounded-full flex items-center justify-center"
               >
                 <div className="w-16 h-16 bg-white border-4 border-gray-300 rounded-full" />
