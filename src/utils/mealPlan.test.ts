@@ -663,14 +663,28 @@ describe('buildShoppingPlan', () => {
     ])
   })
 
-  // Suspected bug: the merge key and the shown name are trimmed, but the pantry is
-  // matched with the untrimmed ingredient name, so ' eggs ' finds "Eggs" but not
-  // "Free Range Eggs" (which 'eggs' does find).
-  it.todo('matches the pantry with the trimmed ingredient name')
+  it('matches the pantry with the trimmed ingredient name', () => {
+    const padded = recipe({ id: 'padded', name: 'Padded', servings: 1, ingredients: [ing(' eggs ', 1, 'count')] })
+    const inventory = [pantry('Free Range Eggs', 6, 'count')]
+    const lines = buildShoppingPlan(plan(entry({ recipeId: 'padded', servings: 1 })), [padded], inventory, [])
+    expect(byName(lines, 'eggs')).toMatchObject({ inPantry: 6, toBuy: 0, status: 'covered' })
+    expect(byName(lines, 'eggs')?.pantryMatches.map((item) => item.name)).toEqual(['Free Range Eggs'])
+  })
 
-  // Suspected bug: when floating point leaves a tiny positive remainder, the line is
-  // 'covered' (remaining <= 1e-9) but toBuy is rounded up to the 0.01 minimum.
-  it.todo('has nothing to buy on a covered line with a tiny floating point remainder (0.1 cup × 3 vs 0.3 cup in the pantry)')
+  it('does not count a pantry item whose name only contains the ingredient inside another word', () => {
+    const sandwich = recipe({ id: 'sandwich', name: 'Sandwich', servings: 1, ingredients: [ing('Ham', 1, 'count'), ing('Egg', 1, 'count')] })
+    const inventory = [pantry('Graham Crackers', 1, 'count'), pantry('Eggplant', 2, 'count')]
+    const lines = buildShoppingPlan(plan(entry({ recipeId: 'sandwich', servings: 1 })), [sandwich], inventory, [])
+    expect(byName(lines, 'Ham')).toMatchObject({ inPantry: 0, toBuy: 1, status: 'buy', pantryMatches: [] })
+    expect(byName(lines, 'Egg')).toMatchObject({ inPantry: 0, toBuy: 1, status: 'buy', pantryMatches: [] })
+  })
+
+  it('has nothing to buy on a covered line with a tiny floating point remainder (0.1 cup × 3 vs 0.3 cup in the pantry)', () => {
+    // 0.1 × 3 is 0.30000000000000004, so 0.3 in the pantry leaves a remainder of about 5e-17
+    const dressing = recipe({ id: 'dressing', name: 'Dressing', servings: 1, ingredients: [ing('Vinegar', 0.1, 'cup')] })
+    const lines = buildShoppingPlan(plan(entry({ recipeId: 'dressing', servings: 3 })), [dressing], [pantry('Vinegar', 0.3, 'cup')], [])
+    expect(byName(lines, 'Vinegar')).toMatchObject({ status: 'covered', toBuy: 0 })
+  })
 })
 
 describe('toShoppingListItem', () => {

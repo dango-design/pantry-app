@@ -162,9 +162,11 @@ describe('parseUnit', () => {
     expect(parseUnit(undefined)).toBe('count')
   })
 
-  // Bug: `unit in QUANTITY_UNITS` also finds keys inherited from Object.prototype,
-  // so parseUnit('constructor') returns 'constructor' instead of 'count'.
-  it.todo('falls back to count for names inherited from Object.prototype ("constructor", "__proto__")')
+  it('falls back to count for names inherited from Object.prototype ("constructor", "__proto__")', () => {
+    for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf', 'Constructor']) {
+      expect(parseUnit(name)).toBe('count')
+    }
+  })
 })
 
 describe('isDiscreteUnit', () => {

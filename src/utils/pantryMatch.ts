@@ -1,18 +1,8 @@
 import type { FoodItem } from '@/types'
 import { formatExpirationText, getDaysUntilExpiration } from './freshness'
 import { formatQuantity } from './mealPlan'
+import { nameWords } from './nameWords'
 import { isDiscreteUnit } from './units'
-
-// Lowercase words with a plural "s" dropped, so "Eggs" and "egg" compare equal
-function nameWords(name: string): string[] {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word))
-}
 
 /**
  * A name with case, punctuation, and plurals removed: "Eggs!" gives "egg".
