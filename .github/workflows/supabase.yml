@@ -1,0 +1,47 @@
+name: Supabase
+
+# Runs when a push changes anything under supabase/ (migrations, edge functions,
+# config, these tests), the CLI wrapper, or this file. Starts the local Supabase
+# stack in Docker and runs the database tests against it. See supabase/tests/README.md.
+on:
+  push:
+    paths:
+      - 'supabase/**'
+      - 'scripts/supabase.sh'
+      - '.github/workflows/supabase.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  db:
+    name: Database and edge function tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      # Applies every file in supabase/migrations to a fresh database. A file
+      # that fails to apply fails this step.
+      - run: npm run db:start
+      - run: npm run test:db
+
+      - name: Supabase container logs
+        if: failure()
+        run: |
+          docker ps -a --filter name=supabase_
+          for c in $(docker ps -aq --filter name=supabase_); do
+            echo "::group::$(docker inspect -f '{{.Name}}' "$c")"
+            docker logs --tail 200 "$c" 2>&1
+            echo "::endgroup::"
+          done

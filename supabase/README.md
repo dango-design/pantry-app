@@ -137,9 +137,11 @@ scripts/db-apply.sh status
 
 ## Local development
 
-`supabase start` works as usual. It applies the files in `supabase/migrations/`
-to a local database, and `supabase/config.toml` already exposes the `pantry`
-schema locally.
+`npm run db:start` starts a local stack with the CLI version the tests use
+(`scripts/supabase.sh`). It applies the files in `supabase/migrations/` to a
+local database, and `supabase/config.toml` already exposes the `pantry` schema
+locally. `npm run test:db` runs the database tests against it. See
+`tests/README.md`.
 
 ## Known gaps
 

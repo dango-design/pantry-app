@@ -6,11 +6,12 @@ import { chromiumExecutablePath } from './scripts/chromium-path'
 
 const executablePath = chromiumExecutablePath()
 
-// Two projects:
-// - unit: Node tests for the allergy packages, the web app's logic, and (from step 3) the RLS tests.
-//   `npm test` runs only this one.
+// Three projects:
+// - unit: Node tests for the allergy packages and the web app's logic. `npm test` runs only this one.
 // - storybook: renders every story in src/stories in headless Chromium and runs its play function.
 //   A story that throws, or whose play function fails, fails the run. `npm run test:stories`.
+// - db: tests against a local Supabase stack (migrations, row-level security, functions, edge
+//   functions). Needs Docker and `npm run db:start` first. `npm run test:db`. See supabase/tests/README.md.
 export default defineConfig({
   resolve: {
     alias: {
@@ -23,8 +24,18 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          include: ['packages/*/test/**/*.test.ts', 'src/**/*.test.ts', 'supabase/tests/**/*.test.ts'],
+          include: ['packages/*/test/**/*.test.ts', 'src/**/*.test.ts'],
           testTimeout: 30_000,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'db',
+          include: ['supabase/tests/**/*.test.ts'],
+          globalSetup: ['supabase/tests/global-setup.ts'],
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
         },
       },
       {

@@ -24,6 +24,15 @@ To run one layer while you work:
 
 Run a single test file with `npx vitest run src/utils/stock.test.ts` or `npx playwright test e2e/pantry.spec.ts`.
 
+**If you changed anything under `supabase/`**, also run the database tests. They need Docker, so `npm run verify` does not run them:
+
+```bash
+npm run db:start
+npm run test:db
+```
+
+After adding or changing a migration, run `npm run db:reset` before `npm run test:db`. See `supabase/tests/README.md`. CI runs these tests (`.github/workflows/supabase.yml`) only on pushes that change `supabase/`.
+
 CI (`.github/workflows/ci.yml`) runs on every push to every branch. When a CI job fails, read its log. For E2E failures, the run has a `playwright-report` artifact with a screenshot and trace for each failed test.
 
 ## Which tests to add
@@ -34,16 +43,19 @@ Add a test with every change in behaviour. Pick the lowest layer that can catch 
 - **How a component looks in each state**: a story in `src/stories/`. Every story is a test: it fails if the component throws while rendering. Add a `play` function to test clicks and typing inside one component.
 - **A user flow across pages** (add an item, put away shopping, check a barcode): a Playwright test in `e2e/`. See `e2e/README.md`.
 - **A new route** in `src/App.tsx`: add it to `ROUTES` in `e2e/navigation.spec.ts`.
+- **A migration, policy, database function or edge function**: a test in `supabase/tests/`. A new table goes in the lists in `household-isolation.test.ts`.
 
 Do not skip, delete or weaken a failing test to get CI green. If a test is wrong, fix the test and say why in the commit message.
 
 ## Things that are easy to get wrong
 
-- **Demo mode.** Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app runs on local data in `src/stores/demoStore.ts`. Story and E2E tests use demo mode. Supabase-backed code paths (`src/services/`) are not covered by automated tests yet, so test them by hand against a real project when you change them.
-- **Database.** Read `supabase/README.md` before changing anything in `supabase/`. Never run `supabase db push`.
+- **Demo mode.** Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app runs on local data in `src/stores/demoStore.ts`. Story and E2E tests use demo mode. The database tests cover the database and edge functions, but not the app code that calls them (`src/services/`, `src/contexts/AuthContext.tsx`), so test that by hand against a local stack when you change it.
+- **Database.** Read `supabase/README.md` before changing anything in `supabase/`. Never run `supabase db push`, and never link this repo to the hosted project from a script: it is shared with another app.
 - **Shared allergy code.** Edit `packages/verdict-engine` and `packages/food-data`, then run `npm run sync:shared`. Never edit `supabase/functions/_shared/verdict-engine` or `_shared/food-data` by hand.
 - **Allergy verdicts are safety-critical.** Changes to the verdict engine need tests in `packages/verdict-engine/test/`, including the fixture-based tests against real labels in `fixtures/labels/`.
 
-## Browser for tests
+## Browser and Docker for tests
 
 Story and E2E tests use Chromium through Playwright. In CI and on a new machine, install it once with `npx playwright install chromium`. In Claude Code cloud sessions a Chromium is preinstalled at `/opt/pw-browsers/chromium` and the configs use it automatically (see `scripts/chromium-path.ts`). Set `PLAYWRIGHT_CHROMIUM_PATH` to use a different binary.
+
+The database tests need a running Docker daemon. In Claude Code cloud sessions Docker is installed but not started. Start it with `sudo dockerd > /tmp/dockerd.log 2>&1 &` before `npm run db:start`.
