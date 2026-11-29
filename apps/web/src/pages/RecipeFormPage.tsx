@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Plus, X, Link, Loader2 } from 'lucide-react'
+import { planRecipeSave, type RecipeFormFields } from './recipeFormSave'
 import { Button, Dialog, DialogActions, Snackbar } from '@/components/common'
 import { PAGE_WIDTHS, PageHeader } from '@/components/layout'
 import { cn } from '@/utils/cn'
@@ -184,8 +185,7 @@ export function RecipeFormPage() {
 
     const cleanInstructions = instructions.filter((step) => step.trim())
 
-    const recipeData = {
-      householdId: DEMO_HOUSEHOLD.id,
+    const fields: RecipeFormFields = {
       name: name.trim(),
       description: description.trim() || undefined,
       ingredients: cleanIngredients,
@@ -200,16 +200,17 @@ export function RecipeFormPage() {
       imageUrl: imageUrl.trim() || undefined,
       sourceUrl: sourceUrl.trim() || undefined,
       notes: notes.trim() || undefined,
-      isFavorite: false,
-      timesCooked: 0,
-      source: 'user' as const,
-      createdBy: DEMO_USER.id,
     }
 
-    if (isEditing) {
-      updateRecipe(id!, recipeData)
+    // An edit sends only the form's fields, so favorite and cooked counts stay as they were
+    const save = planRecipeSave(fields, isEditing ? id : undefined, {
+      householdId: DEMO_HOUSEHOLD.id,
+      createdBy: DEMO_USER.id,
+    })
+    if (save.kind === 'update') {
+      updateRecipe(save.id, save.updates)
     } else {
-      addRecipe(recipeData)
+      addRecipe(save.recipe)
     }
 
     navigate(-1)
