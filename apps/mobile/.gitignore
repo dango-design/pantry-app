@@ -1,0 +1,12 @@
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native folders. This app uses the managed workflow: never commit ios/ or android/.
+/ios
+/android
+
+# Local env overrides (the repo root .env.local is ignored too)
+.env*.local

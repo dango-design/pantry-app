@@ -1,6 +1,6 @@
 import { test, expect, signInDemo, mainNav, openSettings } from './fixtures'
 
-// Every route in src/App.tsx that needs no id from the data. Each must render its
+// Every route in apps/web/src/App.tsx that needs no id from the data. Each must render its
 // heading without errors. Add new routes here.
 const ROUTES: Array<{ path: string; heading: string | RegExp }> = [
   { path: '/', heading: 'Pantry' },

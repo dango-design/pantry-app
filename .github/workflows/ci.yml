@@ -36,6 +36,13 @@ jobs:
       - run: npm run build
       # Catches stories that no longer compile.
       - run: npm run build-storybook
+      # Bundles the Expo phone app for Android (`npm run typecheck` already
+      # type-checked it). The bundle proves Metro can resolve the workspace
+      # packages and their JSON. No Supabase settings here, so the bundle is
+      # demo-only; nothing is published.
+      - name: Bundle the phone app for Android
+        working-directory: apps/mobile
+        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/expo-export"
 
   stories:
     name: Storybook story tests

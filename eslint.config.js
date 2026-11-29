@@ -9,10 +9,13 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config({
   ignores: [
-    'dist',
-    'storybook-static',
+    '**/dist',
+    '**/storybook-static',
+    // Expo's generated files for the phone app
+    'apps/mobile/.expo',
+    'apps/mobile/expo-env.d.ts',
     // Playwright: the E2E build and test output
-    'dist-e2e',
+    '**/dist-e2e',
     'playwright-report',
     'test-results',
     // Claude Code keeps other sessions' worktrees here: copies of this repo, not more source
@@ -46,6 +49,75 @@ export default tseslint.config({
   files: ['packages/**/*.ts'],
   rules: {
     'no-irregular-whitespace': ['error', { skipRegExps: true }],
+  },
+}, {
+  // packages/core is shared with the phone app, so it must not pull in React, React Native,
+  // the Supabase client or a browser-only store. Its tsconfig has no DOM types for the same reason.
+  files: ['packages/core/**/*.ts'],
+  rules: {
+    'no-restricted-imports': ['error', {
+      patterns: [
+        { group: ['react', 'react-dom', 'react-dom/*', 'react-native', 'react-native/*'], message: '@pantry/core must not depend on React or React Native.' },
+        { group: ['@supabase/*'], message: '@pantry/core must not talk to Supabase. Data access goes in its own package.' },
+        { group: ['zustand', 'zustand/*'], message: 'Stores live in @pantry/data.' },
+        { group: ['@/*', '@pantry/web', '@pantry/web/*'], message: 'Packages never import from apps.' },
+      ],
+    }],
+  },
+}, {
+  // packages/data runs in the browser and in React Native. Platform things
+  // (storage, ids, URLs, env) come in through configurePantryData.
+  files: ['packages/data/**/*.ts'],
+  ignores: ['packages/data/**/*.test.ts', 'packages/data/**/*.testutil.ts'],
+  rules: {
+    'no-restricted-imports': ['error', {
+      patterns: [
+        { group: ['react-dom', 'react-dom/*', 'react-native', 'react-native/*'], message: '@pantry/data runs on web and React Native; pass platform code in through configurePantryData.' },
+        { group: ['node:*'], message: '@pantry/data must not use Node built-ins: it runs in React Native.' },
+        { group: ['@/*', '@pantry/web', '@pantry/web/*'], message: 'Packages never import from apps.' },
+      ],
+    }],
+    'no-restricted-globals': ['error',
+      { name: 'window', message: 'No DOM in @pantry/data. Pass it in through configurePantryData.' },
+      { name: 'document', message: 'No DOM in @pantry/data.' },
+      { name: 'localStorage', message: 'Use the storage passed to configurePantryData.' },
+      { name: 'sessionStorage', message: 'Use the storage passed to configurePantryData.' },
+      { name: 'navigator', message: 'No browser APIs in @pantry/data.' },
+      { name: 'crypto', message: 'Use newId() from ids.ts; the uuid generator is passed in.' },
+      { name: 'process', message: 'No Node globals in @pantry/data.' },
+    ],
+    'no-restricted-syntax': ['error', {
+      selector: "MemberExpression[object.type='MetaProperty'][property.name='env']",
+      message: 'No import.meta.env in @pantry/data. Pass values in through configurePantryData.',
+    }],
+  },
+}, {
+  // The Expo phone app. It reads and writes data only through @pantry/data.
+  files: ['apps/mobile/**/*.{ts,tsx}'],
+  languageOptions: {
+    globals: { __DEV__: 'readonly' },
+  },
+  rules: {
+    'no-restricted-imports': ['error', {
+      patterns: [
+        { group: ['@supabase/*'], message: 'The phone app reads and writes data only through @pantry/data.' },
+        { group: ['react-dom', 'react-dom/*'], message: 'react-dom is web-only. Use React Native components.' },
+        { group: ['@pantry/web', '@pantry/web/*', '../../web/*', '../web/*'], message: 'Apps never import from each other. Shared code goes in packages/.' },
+      ],
+    }],
+  },
+}, {
+  // expo-router screens and layouts export a default component plus route
+  // settings (unstable_settings), which the fast-refresh rule would flag.
+  files: ['apps/mobile/app/**/*.tsx'],
+  rules: {
+    'react-refresh/only-export-components': 'off',
+  },
+}, {
+  // Expo CLI runs app.config.ts in Node
+  files: ['apps/mobile/app.config.ts'],
+  languageOptions: {
+    globals: globals.node,
   },
 }, {
   // Playwright tests run in Node, and their fixture callback is named `use`,

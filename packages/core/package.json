@@ -1,0 +1,51 @@
+{
+  "name": "@pantry/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pantry domain types and pure logic shared by the web and phone apps. No React, no DOM, no React Native, no Supabase client.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./database": "./src/database.ts",
+    "./constants": "./src/constants.ts",
+    "./dates": "./src/dates.ts",
+    "./units": "./src/units.ts",
+    "./freshness": "./src/freshness.ts",
+    "./foodTable": "./src/foodTable.ts",
+    "./foodDatabase": "./src/foodDatabase.ts",
+    "./foodRoles": "./src/foodRoles.ts",
+    "./itemDefaults": "./src/itemDefaults.ts",
+    "./productCategory": "./src/productCategory.ts",
+    "./mealPlan": "./src/mealPlan.ts",
+    "./recipeMatching": "./src/recipeMatching.ts",
+    "./pantryMatch": "./src/pantryMatch.ts",
+    "./stock": "./src/stock.ts",
+    "./stockDisplay": "./src/stockDisplay.ts",
+    "./quickAdd": "./src/quickAdd.ts",
+    "./signUp": "./src/signUp.ts",
+    "./pantryInsights": "./src/pantryInsights.ts",
+    "./pantryOverview": "./src/pantryOverview.ts",
+    "./putAway": "./src/putAway.ts",
+    "./stockHint": "./src/stockHint.ts",
+    "./allergy/types": "./src/allergy/types.ts",
+    "./allergy/display": "./src/allergy/display.ts",
+    "./allergy/verdict": "./src/allergy/verdict.ts",
+    "./allergy/dictionary": "./src/allergy/dictionary.ts",
+    "./allergy/products": "./src/allergy/products.ts",
+    "./allergy/barcode": "./src/allergy/barcode.ts"
+  },
+  "dependencies": {
+    "@allergy/verdict-engine": "*",
+    "@pantry/tokens": "*",
+    "date-fns": "^4.1.0"
+  },
+  "devDependencies": {
+    "@allergy/food-data": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.test.json"
+  }
+}

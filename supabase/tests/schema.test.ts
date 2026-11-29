@@ -144,6 +144,16 @@ describe('the database after all migrations', () => {
     const tables = await sql`
       select tablename from pg_publication_tables
       where pubname = 'supabase_realtime' and schemaname = 'pantry' order by 1`
-    expect(tables.map((t) => t.tablename)).toEqual(['food_items', 'household_members', 'recipes', 'shopping_list_items'])
+    expect(tables.map((t) => t.tablename)).toEqual([
+      'allergy_profiles',
+      'allergy_saved_products',
+      'allergy_scans',
+      'food_items',
+      'household_members',
+      'meal_plan_entries',
+      'recipes',
+      'shopping_list_items',
+      'staples',
+    ])
   })
 })

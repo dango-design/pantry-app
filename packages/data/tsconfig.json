@@ -1,0 +1,16 @@
+{
+  // The source only. No DOM, no Node and no React Native types, so code that
+  // reaches for window, document, localStorage or process fails to compile.
+  // src/platform.d.ts declares the few globals every platform has (timers,
+  // console). Everything else platform-specific comes in through
+  // configurePantryData.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The stores moved here from the web app, which never had this check on.
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.testutil.ts"]
+}

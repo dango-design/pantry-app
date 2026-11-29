@@ -5,17 +5,20 @@ import path from 'path'
 import { chromiumExecutablePath } from './scripts/chromium-path'
 
 const executablePath = chromiumExecutablePath()
+const webRoot = path.join(__dirname, 'apps/web')
 
 // Three projects:
-// - unit: Node tests for the allergy packages and the web app's logic. `npm test` runs only this one.
-// - storybook: renders every story in src/stories in headless Chromium and runs its play function.
+// - unit: Node tests for the shared packages (packages/*), the web app's logic (apps/web/src),
+//   and the RLS tests that run on PGlite (supabase/tests/rls.test.ts). `npm test` runs only this one.
+// - storybook: renders every story in apps/web/src in headless Chromium and runs its play function.
 //   A story that throws, or whose play function fails, fails the run. `npm run test:stories`.
 // - db: tests against a local Supabase stack (migrations, row-level security, functions, edge
 //   functions). Needs Docker and `npm run db:start` first. `npm run test:db`. See supabase/tests/README.md.
 export default defineConfig({
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      // The web app's own "@/..." imports. Packages do not use this alias.
+      '@': path.join(webRoot, 'src'),
     },
   },
   test: {
@@ -24,7 +27,13 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          include: ['packages/*/test/**/*.test.ts', 'src/**/*.test.ts'],
+          include: [
+            'packages/*/test/**/*.test.ts',
+            'packages/*/src/**/*.test.ts',
+            'apps/web/src/**/*.test.ts',
+            // Runs the migrations in PGlite, so it needs no Docker
+            'supabase/tests/rls.test.ts',
+          ],
           testTimeout: 30_000,
         },
       },
@@ -33,6 +42,7 @@ export default defineConfig({
         test: {
           name: 'db',
           include: ['supabase/tests/**/*.test.ts'],
+          exclude: ['supabase/tests/rls.test.ts'],
           globalSetup: ['supabase/tests/global-setup.ts'],
           testTimeout: 30_000,
           hookTimeout: 60_000,
@@ -40,7 +50,10 @@ export default defineConfig({
       },
       {
         extends: true,
-        plugins: [storybookTest({ configDir: path.join(__dirname, '.storybook') })],
+        // Run from apps/web, and load its PostCSS config so Tailwind styles the stories
+        root: webRoot,
+        css: { postcss: webRoot },
+        plugins: [storybookTest({ configDir: path.join(webRoot, '.storybook') })],
         // Pre-bundled up front. Otherwise Vite finds it mid-run on a cold cache (as in CI),
         // reloads the browser, and the stories loading at that moment fail to import.
         optimizeDeps: { include: ['react/jsx-dev-runtime'] },

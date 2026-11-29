@@ -1,0 +1,20 @@
+// Code for the Plan tab's screens (week plan, recipes, recipe page, recipe form).
+// Owned by the Plan agent. Shared pieces belong in src/ui (shell-owned) or a package.
+
+export { AddToPlanSheet } from './AddToPlanSheet'
+export { DayCard } from './DayCard'
+export { IngredientMatchList } from './IngredientMatchList'
+export { IngredientRing } from './IngredientRing'
+export { MealActionsSheet } from './MealActionsSheet'
+export { MealEntryCard } from './MealEntryCard'
+export { MoveMealSheet } from './MoveMealSheet'
+export { PlanSlotPicker } from './PlanSlotPicker'
+export { RecipeCard, Meta } from './RecipeCard'
+export { RecipeFilterSheet } from './RecipeFilterSheet'
+export { RecipePickerSheet, type PickerTarget } from './RecipePickerSheet'
+export { ShopForWeekSheet } from './ShopForWeekSheet'
+export { TonightBanner } from './TonightBanner'
+export { ShopButton, WeekSwitcher } from './WeekHeader'
+export { addIngredientsToList, removeFromList, type IngredientToBuy } from './shoppingActions'
+export * from './recipeFilters'
+export * from './recipeFormat'

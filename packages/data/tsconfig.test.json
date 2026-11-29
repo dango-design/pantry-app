@@ -1,0 +1,8 @@
+{
+  // The tests, which use Node's crypto for ids. Node's types declare the
+  // timers and console, so platform.d.ts is left out here.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src"],
+  "exclude": ["src/platform.d.ts"]
+}

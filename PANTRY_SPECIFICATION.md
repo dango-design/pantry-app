@@ -4,7 +4,7 @@
 
 **Version:** 1.0  
 **Last Updated:** January 2026  
-**Target Platform:** Web (Vite + React + TypeScript), with future React Native mobile support
+**Target Platform:** Web (Vite + React + TypeScript, in `apps/web`) and an Expo (React Native) phone app (`apps/mobile`, being built). See `docs/ARCHITECTURE.md`.
 
 ---
 
@@ -776,38 +776,13 @@ pantry/
 │   │   ├── tsconfig.json
 │   │   └── package.json
 │   │
-│   └── mobile/                       # React Native app (future)
-│       └── [structure TBD]
+│   └── mobile/                       # Expo (React Native) phone app (added in a later stage)
 │
 ├── packages/
-│   ├── shared/                       # Shared code between web & mobile
-│   │   ├── src/
-│   │   │   ├── types/                # TypeScript type definitions
-│   │   │   │   ├── food.ts
-│   │   │   │   ├── inventory.ts
-│   │   │   │   ├── recipe.ts
-│   │   │   │   ├── shopping.ts
-│   │   │   │   ├── user.ts
-│   │   │   │   └── index.ts
-│   │   │   ├── constants/            # Shared constants
-│   │   │   │   ├── categories.ts
-│   │   │   │   ├── expirationDefaults.ts
-│   │   │   │   └── index.ts
-│   │   │   ├── utils/                # Shared utilities
-│   │   │   │   ├── dateUtils.ts
-│   │   │   │   ├── quantityUtils.ts
-│   │   │   │   └── index.ts
-│   │   │   └── api/                  # API client
-│   │   │       ├── supabaseClient.ts
-│   │   │       ├── inventoryApi.ts
-│   │   │       ├── shoppingApi.ts
-│   │   │       ├── recipeApi.ts
-│   │   │       └── index.ts
-│   │   ├── tsconfig.json
-│   │   └── package.json
-│   │
-│   └── ui/                           # Shared UI components (future)
-│       └── [for React Native sharing]
+│   ├── core/                         # @pantry/core: domain types and pure logic (no React, DOM or Supabase)
+│   ├── tokens/                       # @pantry/tokens: colors, radii, spacing, font sizes
+│   ├── verdict-engine/               # @allergy/verdict-engine: allergen verdicts
+│   └── food-data/                    # @allergy/food-data: food database parsers and fetchers
 │
 ├── supabase/
 │   ├── migrations/                   # Database migrations
@@ -827,8 +802,7 @@ pantry/
 │   ├── DEPLOYMENT.md
 │   └── CONTRIBUTING.md
 │
-├── package.json                      # Root package.json (monorepo)
-├── pnpm-workspace.yaml               # pnpm workspace config
+├── package.json                      # Root package.json (npm workspaces: apps/*, packages/*)
 ├── tsconfig.base.json                # Base TypeScript config
 └── README.md
 ```

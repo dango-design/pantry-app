@@ -1,3 +1,5 @@
+// Type checks the Node-side files at the repo root: test configs, E2E tests and
+// the Supabase tests. Each app and package has its own tsconfig.
 {
   "compilerOptions": {
     "target": "ES2022",
@@ -16,5 +18,5 @@
     "noUncheckedSideEffectImports": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "scripts/chromium-path.ts", "e2e/**/*.ts", "supabase/tests/**/*.ts"]
+  "include": ["vitest.config.ts", "playwright.config.ts", "scripts/chromium-path.ts", "e2e/**/*.ts", "supabase/tests/**/*.ts"]
 }

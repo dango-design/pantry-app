@@ -197,7 +197,22 @@ describe('the usage log', () => {
 })
 
 describe('without signing in', () => {
-  it.each(['households', 'household_members', 'user_profiles', 'food_items', 'shopping_lists', 'shopping_list_items', 'recipes', 'food_usage_log'])(
+  // The sync tables (staples onward) have their own cross-household tests in rls.test.ts
+  it.each([
+    'households',
+    'household_members',
+    'user_profiles',
+    'food_items',
+    'shopping_lists',
+    'shopping_list_items',
+    'recipes',
+    'food_usage_log',
+    'staples',
+    'meal_plan_entries',
+    'allergy_profiles',
+    'allergy_saved_products',
+    'allergy_scans',
+  ])(
     '%s cannot be read',
     async (table) => {
       expectDenied(await anonClient().from(table).select('*'))

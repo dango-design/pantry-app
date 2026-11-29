@@ -129,6 +129,43 @@ Do these in order. Steps 3 to 5 are in the Supabase dashboard.
    scripts/db-apply.sh apply supabase/migrations/<file>.sql
    ```
 
+### Waiting to be applied: `20261128000200_sync_tables.sql`
+
+This file adds what the shared data layer (`packages/data`) needs to sync
+every screen. It has not been applied to the hosted project yet. Brian applies
+it by hand:
+
+```bash
+scripts/db-apply.sh apply supabase/migrations/20261128000200_sync_tables.sql
+```
+
+It adds five tables in `pantry`, each with a `household_id`, a uuid primary
+key the app may choose, `created_at`/`updated_at`, an index on `household_id`,
+row-level security for household members only, grants to `authenticated` and
+`service_role`, and membership of the `supabase_realtime` publication:
+
+| Table | Holds |
+|---|---|
+| `staples` | Products the household keeps in stock |
+| `meal_plan_entries` | Recipes planned for a day and meal (deleted with their recipe) |
+| `allergy_profiles` | People the allergy checker protects |
+| `allergy_saved_products` | Products saved as safe or to avoid |
+| `allergy_scans` | Recent barcode checks |
+
+It also adds `food_items.gtin` (the barcode as a 14-digit GTIN). Until it is
+applied the app keeps working: data for these tables stays on each device and
+in its sync outbox, and the app shows that some data is not synced yet.
+
+### Testing migrations locally
+
+`npm test` runs `supabase/tests/rls.test.ts`. It loads every file in
+`supabase/migrations/` into PGlite (Postgres compiled to WebAssembly) after
+`supabase/tests/supabaseStub.sql`, which stands in for Supabase's roles,
+`auth.users`, `auth.uid()` and the realtime publication. The tests act as
+different users and check that members can read and write their household's
+rows and that others can see and change nothing. No Supabase project or
+Docker is needed.
+
 To see which files the hosted project has:
 
 ```bash
@@ -162,9 +199,12 @@ locally. `npm run test:db` runs the database tests against it. See
 - **Member names can come back empty.** The app reads other household members'
   profiles, but the policy on `user_profiles` only lets a person read their
   own row.
-- **Most pages do not use the database yet.** Inventory, recipes, shopping and
-  the plan pages read data saved in the browser, even for a signed-in user.
-  Only the Household page and the AI features call Supabase.
+- **Staples, the meal plan and the allergy data sync only after
+  `20261128000200_sync_tables.sql` is applied.** Every page now reads and
+  writes through `@pantry/data`, which syncs a signed-in user's household
+  with Supabase (see `docs/ARCHITECTURE.md`, "Data layer"). Until the file
+  is applied, those three kinds of data stay on each device. Inventory,
+  shopping and recipes sync already.
 
 ## Still to do in DoDone
 
