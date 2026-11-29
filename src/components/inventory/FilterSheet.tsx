@@ -125,7 +125,7 @@ export function FilterSheet({
                 label={config.label}
                 selected={selectedCategories.has(key as FoodCategory)}
                 onClick={() => handleCategoryClick(key as FoodCategory)}
-                color={config.color}
+                color={config.chipColor}
               />
             ))}
           </div>

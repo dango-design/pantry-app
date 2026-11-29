@@ -7,6 +7,7 @@ import {
   getDaysUntilExpiration,
   getFreshnessLevel,
 } from './freshness'
+import { contrastRatio } from './testContrast'
 
 // A fixed clock so the day counts below do not depend on when the tests run
 const NOW = new Date(2026, 10, 28, 12, 0, 0)
@@ -139,5 +140,11 @@ describe('FRESHNESS_COLORS', () => {
     const colors = [FRESHNESS_COLORS.fresh, FRESHNESS_COLORS.warning, FRESHNESS_COLORS.urgent]
     expect(new Set(colors).size).toBe(3)
     for (const color of colors) expect(color).toMatch(/^#[0-9A-F]{6}$/i)
+  })
+
+  it('is readable as text on white (WCAG AA, 4.5:1)', () => {
+    for (const color of Object.values(FRESHNESS_COLORS)) {
+      expect(contrastRatio(color, '#FFFFFF')).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

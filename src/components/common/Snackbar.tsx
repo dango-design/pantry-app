@@ -70,8 +70,9 @@ export function Snackbar({
               setTimeout(onClose, 200)
             }}
             className="p-1 text-gray-400 hover:text-white transition-colors"
+            aria-label="Dismiss"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>

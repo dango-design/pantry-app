@@ -1,19 +1,21 @@
 import type { FoodCategory, StorageLocation, QuantityUnit } from '@/types'
 
-// Category configuration with colors and icons
-export const CATEGORIES: Record<FoodCategory, { label: string; color: string; icon: string }> = {
-  produce: { label: 'Produce', color: '#22C55E', icon: 'leaf' },
-  dairy: { label: 'Dairy', color: '#3B82F6', icon: 'milk' },
-  meat: { label: 'Meat', color: '#EF4444', icon: 'beef' },
-  seafood: { label: 'Seafood', color: '#06B6D4', icon: 'fish' },
-  bakery: { label: 'Bakery', color: '#F59E0B', icon: 'croissant' },
-  frozen: { label: 'Frozen', color: '#6366F1', icon: 'snowflake' },
-  pantry: { label: 'Pantry', color: '#8B5CF6', icon: 'package' },
-  beverages: { label: 'Beverages', color: '#EC4899', icon: 'cup-soda' },
-  condiments: { label: 'Condiments', color: '#F97316', icon: 'droplet' },
-  snacks: { label: 'Snacks', color: '#84CC16', icon: 'cookie' },
-  prepared: { label: 'Prepared', color: '#14B8A6', icon: 'utensils' },
-  other: { label: 'Other', color: '#6B7280', icon: 'box' },
+// Category configuration with colors and icons.
+// color: the bright brand color for strips, badges and icons.
+// chipColor: the Tailwind 700 shade of the same hue, the background of a selected chip with white text (at least 4.5:1).
+export const CATEGORIES: Record<FoodCategory, { label: string; color: string; chipColor: string; icon: string }> = {
+  produce: { label: 'Produce', color: '#22C55E', chipColor: '#15803D', icon: 'leaf' },
+  dairy: { label: 'Dairy', color: '#3B82F6', chipColor: '#1D4ED8', icon: 'milk' },
+  meat: { label: 'Meat', color: '#EF4444', chipColor: '#B91C1C', icon: 'beef' },
+  seafood: { label: 'Seafood', color: '#06B6D4', chipColor: '#0E7490', icon: 'fish' },
+  bakery: { label: 'Bakery', color: '#F59E0B', chipColor: '#B45309', icon: 'croissant' },
+  frozen: { label: 'Frozen', color: '#6366F1', chipColor: '#4338CA', icon: 'snowflake' },
+  pantry: { label: 'Pantry', color: '#8B5CF6', chipColor: '#6D28D9', icon: 'package' },
+  beverages: { label: 'Beverages', color: '#EC4899', chipColor: '#BE185D', icon: 'cup-soda' },
+  condiments: { label: 'Condiments', color: '#F97316', chipColor: '#C2410C', icon: 'droplet' },
+  snacks: { label: 'Snacks', color: '#84CC16', chipColor: '#4D7C0F', icon: 'cookie' },
+  prepared: { label: 'Prepared', color: '#14B8A6', chipColor: '#0F766E', icon: 'utensils' },
+  other: { label: 'Other', color: '#6B7280', chipColor: '#374151', icon: 'box' },
 }
 
 // Softer per-category tones for item cards and image placeholders (the vibrant CATEGORIES colors stay on chips/badges).

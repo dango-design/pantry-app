@@ -93,7 +93,7 @@ export const Interactive: StoryObj = {
             Show another
           </Button>
         </div>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           Click a button to trigger a snackbar. It will auto-dismiss after 4 seconds.
         </p>
         <Snackbar
