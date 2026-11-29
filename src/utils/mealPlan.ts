@@ -247,9 +247,10 @@ export function buildShoppingPlan(
 
   const lines: ShopLine[] = []
   for (const [key, line] of merged) {
-    const { name, unit } = line.ingredient
+    const { unit } = line.ingredient
+    const name = line.ingredient.name.trim()
     // Match the pantry the same way the recipe pages do, including substitutes
-    const probe: RecipeIngredient = { ...line.ingredient, substitutes: [...line.substitutes] }
+    const probe: RecipeIngredient = { ...line.ingredient, name, substitutes: [...line.substitutes] }
     const pantryMatches = activeItems.filter((item) => ingredientMatchesItem(probe, item))
 
     let inPantry = 0
@@ -261,19 +262,21 @@ export function buildShoppingPlan(
     }
 
     const remaining = line.needed - inPantry
+    // Allow for floating point noise: 0.1 × 3 needed vs 0.3 in the pantry is covered
+    const covered = remaining <= 1e-9
     let status: ShopLineStatus
-    if (remaining <= 1e-9) status = 'covered'
+    if (covered) status = 'covered'
     else if (listNames.has(normalizeName(name))) status = 'on_list'
     else if (hasOtherUnit) status = 'check'
     else status = 'buy'
 
     lines.push({
       key,
-      name: name.trim(),
+      name,
       unit,
       needed: line.needed,
       inPantry,
-      toBuy: remaining > 0 ? roundForUnit(remaining, unit) : 0,
+      toBuy: covered ? 0 : roundForUnit(remaining, unit),
       optional: line.optional,
       recipes: line.recipes,
       pantryMatches,
