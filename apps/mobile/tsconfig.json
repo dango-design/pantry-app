@@ -1,0 +1,21 @@
+{
+  // Expo's base config (bundler resolution, react-native conditions, JSX)
+  // plus the strict checks the rest of the repo uses (tsconfig.base.json).
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    // Off because the shared packages' source is type-checked here too, and
+    // they turn it off (code moved from the web app, which never had it on)
+    "noUncheckedIndexedAccess": false,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    // "@/ui" means src/ui. Metro reads this too.
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist", ".expo"]
+}

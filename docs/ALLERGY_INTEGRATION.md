@@ -17,6 +17,10 @@ This copy lives in pantry-app and is kept up to date as decisions change. The or
    - In step 3, don't bring `push_tokens` or the Expo push code into pantry's schema and Edge
      Functions. Web push stays a step 4 item.
 
+**Update (2026-11-28).** Brian has now asked for a real Expo phone app inside pantry-app, in
+`apps/mobile`. That replaces answer 3's "retire it" for the app itself. pantry-app still owns the verdict
+engine, the dictionary and the food-data package. The repo layout is in `docs/ARCHITECTURE.md`.
+
 The defaults in the "Defaults to state" table below were stated to Brian and stand, except where Check
 goes (see the status below). On 2026-11-19 Brian chose again to pick the Supabase project later.
 

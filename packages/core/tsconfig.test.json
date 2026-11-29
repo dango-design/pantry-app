@@ -1,0 +1,7 @@
+{
+  // The tests, which read fixture files with node:fs.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src"],
+  "exclude": []
+}

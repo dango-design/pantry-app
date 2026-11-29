@@ -1,0 +1,13 @@
+{
+  // The source only. No DOM and no Node types, so code that reaches for
+  // window, document, localStorage or process fails to compile here.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // This code moved from the web app, which never had this check on.
+    // Turning it on gives 29 errors that need small code changes; that is
+    // left for a later stage so this move changes no behavior.
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}
