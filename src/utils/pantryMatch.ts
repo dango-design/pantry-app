@@ -2,38 +2,9 @@ import type { FoodItem } from '@/types'
 import { formatExpirationText, getDaysUntilExpiration } from './freshness'
 import { formatQuantity } from './mealPlan'
 import { isDiscreteUnit } from './units'
+import { isSameName, nameContains } from './names'
 
-// Lowercase words with a plural "s" dropped, so "Eggs" and "egg" compare equal
-function nameWords(name: string): string[] {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word))
-}
-
-/**
- * A name with case, punctuation, and plurals removed: "Eggs!" gives "egg".
- * Empty when the name has no letters a to z or digits.
- */
-export function normalizeName(name: string): string {
-  return nameWords(name).join(' ')
-}
-
-/** Same item name, ignoring case, punctuation, and plurals */
-export function isSameName(a: string, b: string): boolean {
-  const key = normalizeName(a)
-  return key.length > 0 && key === normalizeName(b)
-}
-
-// Every word of `query` appears in `name` ("milk" is in "Almond Milk"; "egg" is not in "Eggplant")
-function nameContains(name: string, query: string): boolean {
-  const words = new Set(nameWords(name))
-  const queryWords = nameWords(query)
-  return queryWords.length > 0 && queryWords.every((word) => words.has(word))
-}
+export { isSameName, normalizeName } from './names'
 
 /**
  * The pantry item in stock that a shopping item's name refers to, if any.

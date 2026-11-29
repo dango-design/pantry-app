@@ -1,5 +1,6 @@
 import type { Recipe, RecipeIngredient, FoodItem } from '@/types'
 import { getDaysUntilExpiration } from './freshness'
+import { nameContains } from './names'
 
 export interface IngredientMatch {
   ingredient: RecipeIngredient
@@ -16,31 +17,19 @@ export interface RecipeMatchResult {
   expiringIngredientsUsed: number
 }
 
+// One name holds every word of the other, so "chicken" matches "Chicken Thighs"
+// and "fresh basil" matches "Basil", but "ham" does not match "Graham Crackers"
+function namesMatch(a: string, b: string): boolean {
+  return nameContains(a, b) || nameContains(b, a)
+}
+
 /**
- * Check if a food item name matches a recipe ingredient name.
- * Tries exact match, then substring match, then substitutes.
+ * Check if a food item name matches a recipe ingredient name or one of its
+ * substitutes. Names match by whole words, ignoring case, punctuation, and
+ * plurals. A name with no words matches nothing.
  */
 export function ingredientMatchesItem(ingredient: RecipeIngredient, item: FoodItem): boolean {
-  const ingredientName = ingredient.name.toLowerCase()
-  const itemName = item.name.toLowerCase()
-
-  // Exact match
-  if (ingredientName === itemName) return true
-
-  // Substring match (e.g., "chicken" matches "Chicken Thighs")
-  if (itemName.includes(ingredientName) || ingredientName.includes(itemName)) return true
-
-  // Check substitutes
-  if (ingredient.substitutes) {
-    for (const sub of ingredient.substitutes) {
-      const subLower = sub.toLowerCase()
-      if (subLower === itemName || itemName.includes(subLower) || subLower.includes(itemName)) {
-        return true
-      }
-    }
-  }
-
-  return false
+  return [ingredient.name, ...(ingredient.substitutes ?? [])].some((name) => namesMatch(name, item.name))
 }
 
 /**

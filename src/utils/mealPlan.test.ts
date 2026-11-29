@@ -562,7 +562,7 @@ describe('buildShoppingPlan', () => {
     expect(byName(lines, 'eggs')?.status).toBe('covered')
   })
 
-  it('matches the pantry by substring, as the recipe pages do', () => {
+  it('matches the pantry by whole words, as the recipe pages do', () => {
     const lines = buildShoppingPlan(plan(entry({ recipeId: 'pancakes', servings: 2 })), [pancakes], [pantry('All-Purpose Flour', 5, 'cup')], [])
     expect(byName(lines, 'Flour')?.status).toBe('covered')
   })
@@ -663,14 +663,24 @@ describe('buildShoppingPlan', () => {
     ])
   })
 
-  // Suspected bug: the merge key and the shown name are trimmed, but the pantry is
-  // matched with the untrimmed ingredient name, so ' eggs ' finds "Eggs" but not
-  // "Free Range Eggs" (which 'eggs' does find).
-  it.todo('matches the pantry with the trimmed ingredient name')
+  it('matches the pantry with the trimmed ingredient name', () => {
+    const scrambled = recipe({ id: 'scrambled', name: 'Scrambled', servings: 1, ingredients: [ing(' eggs ', 1, 'count')] })
+    const lines = buildShoppingPlan(plan(entry({ recipeId: 'scrambled', servings: 1 })), [scrambled], [pantry('Free Range Eggs', 6, 'count')], [])
+    expect(byName(lines, 'eggs')).toMatchObject({ inPantry: 6, toBuy: 0, status: 'covered' })
+  })
 
-  // Suspected bug: when floating point leaves a tiny positive remainder, the line is
-  // 'covered' (remaining <= 1e-9) but toBuy is rounded up to the 0.01 minimum.
-  it.todo('has nothing to buy on a covered line with a tiny floating point remainder (0.1 cup × 3 vs 0.3 cup in the pantry)')
+  it('has nothing to buy on a covered line with a tiny floating point remainder (0.1 cup × 3 vs 0.3 cup in the pantry)', () => {
+    // 0.1 × 3 is 0.30000000000000004, so 0.3 cup leaves 5.6e-17 cup
+    const dressing = recipe({ id: 'dressing', name: 'Dressing', servings: 1, ingredients: [ing('Vinegar', 0.1, 'cup')] })
+    const lines = buildShoppingPlan(plan(entry({ recipeId: 'dressing', servings: 3 })), [dressing], [pantry('Vinegar', 0.3, 'cup')], [])
+    expect(byName(lines, 'Vinegar')).toMatchObject({ status: 'covered', toBuy: 0 })
+  })
+
+  it('does not match the pantry inside another word', () => {
+    const ratatouille = recipe({ id: 'rat', name: 'Ratatouille', servings: 1, ingredients: [ing('Egg', 1, 'count')] })
+    const lines = buildShoppingPlan(plan(entry({ recipeId: 'rat', servings: 1 })), [ratatouille], [pantry('Eggplant', 2, 'count')], [])
+    expect(byName(lines, 'Egg')).toMatchObject({ inPantry: 0, pantryMatches: [], status: 'buy', toBuy: 1 })
+  })
 })
 
 describe('toShoppingListItem', () => {

@@ -99,10 +99,36 @@ describe('ingredientMatchesItem', () => {
     expect(ingredientMatchesItem(ing('butter', { substitutes: [] }), item('Milk'))).toBe(false)
   })
 
-  // Suspected bug: the raw substring check matches inside other words, so these
-  // all match today (pantryMatch.ts matches whole words and avoids this).
-  it.todo('does not match an ingredient inside another word ("ham" / "Graham Crackers", "egg" / "Eggplant", "salt" / "Unsalted Butter")')
-  it.todo('does not match an item with an empty name to every ingredient')
+  it('does not match an ingredient inside another word ("ham" / "Graham Crackers", "egg" / "Eggplant", "salt" / "Unsalted Butter")', () => {
+    expect(ingredientMatchesItem(ing('ham'), item('Graham Crackers'))).toBe(false)
+    expect(ingredientMatchesItem(ing('egg'), item('Eggplant'))).toBe(false)
+    expect(ingredientMatchesItem(ing('salt'), item('Unsalted Butter'))).toBe(false)
+    // The other direction: the item name inside a word of the ingredient
+    expect(ingredientMatchesItem(ing('Graham Crackers'), item('Ham'))).toBe(false)
+    expect(ingredientMatchesItem(ing('unsalted butter'), item('Salt'))).toBe(false)
+  })
+
+  it('does not match a substitute inside another word', () => {
+    expect(ingredientMatchesItem(ing('bacon', { substitutes: ['ham'] }), item('Graham Crackers'))).toBe(false)
+    expect(ingredientMatchesItem(ing('bacon', { substitutes: ['Graham Crackers'] }), item('Ham'))).toBe(false)
+  })
+
+  it('still matches whole words inside a longer name', () => {
+    expect(ingredientMatchesItem(ing('ham'), item('Smoked Ham'))).toBe(true)
+    expect(ingredientMatchesItem(ing('salt'), item('Sea Salt'))).toBe(true)
+    expect(ingredientMatchesItem(ing('butter'), item('Unsalted Butter'))).toBe(true)
+    expect(ingredientMatchesItem(ing('all-purpose flour'), item('Flour'))).toBe(true)
+    expect(ingredientMatchesItem(ing('Olive oil'), item('Extra Virgin Olive Oil'))).toBe(true)
+  })
+
+  it('does not match an item with an empty name to every ingredient', () => {
+    expect(ingredientMatchesItem(ing('butter'), item(''))).toBe(false)
+    expect(ingredientMatchesItem(ing('butter'), item('   '))).toBe(false)
+    expect(ingredientMatchesItem(ing('butter', { substitutes: ['ghee'] }), item(''))).toBe(false)
+    // An ingredient or substitute with no words matches nothing either
+    expect(ingredientMatchesItem(ing(''), item('Butter'))).toBe(false)
+    expect(ingredientMatchesItem(ing('butter', { substitutes: [''] }), item('Milk'))).toBe(false)
+  })
 })
 
 describe('matchRecipeToInventory', () => {

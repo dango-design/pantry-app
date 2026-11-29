@@ -62,6 +62,12 @@ describe('normalizeName', () => {
     expect(normalizeName('Black Beans')).toBe('black bean')
   })
 
+  it('drops "es" after an o', () => {
+    expect(normalizeName('Tomatoes')).toBe('tomato')
+    expect(normalizeName('Sweet Potatoes')).toBe('sweet potato')
+    expect(isSameName('Mangoes', 'mango')).toBe(true)
+  })
+
   it('keeps short words and double s endings', () => {
     expect(normalizeName('Bus')).toBe('bus')
     expect(normalizeName('Gas')).toBe('gas')

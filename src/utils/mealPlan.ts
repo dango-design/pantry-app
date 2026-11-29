@@ -142,8 +142,11 @@ export function getScaleFactor(entry: MealPlanEntry, recipe: Recipe): number {
 // Units you buy whole: half a pack means buying a pack
 const WHOLE_UNITS: QuantityUnit[] = ['count', 'unit', 'pack', 'bunch', 'dozen']
 
+// Below this, an amount is floating point noise (0.1 × 3 - 0.3 is 5.6e-17)
+const EPSILON = 1e-9
+
 function roundForUnit(quantity: number, unit: QuantityUnit): number {
-  if (WHOLE_UNITS.includes(unit)) return Math.ceil(quantity - 1e-9)
+  if (WHOLE_UNITS.includes(unit)) return Math.ceil(quantity - EPSILON)
   return Math.max(0.01, Math.round(quantity * 100) / 100)
 }
 
@@ -247,9 +250,10 @@ export function buildShoppingPlan(
 
   const lines: ShopLine[] = []
   for (const [key, line] of merged) {
-    const { name, unit } = line.ingredient
+    const name = line.ingredient.name.trim()
+    const { unit } = line.ingredient
     // Match the pantry the same way the recipe pages do, including substitutes
-    const probe: RecipeIngredient = { ...line.ingredient, substitutes: [...line.substitutes] }
+    const probe: RecipeIngredient = { ...line.ingredient, name, substitutes: [...line.substitutes] }
     const pantryMatches = activeItems.filter((item) => ingredientMatchesItem(probe, item))
 
     let inPantry = 0
@@ -262,18 +266,18 @@ export function buildShoppingPlan(
 
     const remaining = line.needed - inPantry
     let status: ShopLineStatus
-    if (remaining <= 1e-9) status = 'covered'
+    if (remaining <= EPSILON) status = 'covered'
     else if (listNames.has(normalizeName(name))) status = 'on_list'
     else if (hasOtherUnit) status = 'check'
     else status = 'buy'
 
     lines.push({
       key,
-      name: name.trim(),
+      name,
       unit,
       needed: line.needed,
       inPantry,
-      toBuy: remaining > 0 ? roundForUnit(remaining, unit) : 0,
+      toBuy: remaining > EPSILON ? roundForUnit(remaining, unit) : 0,
       optional: line.optional,
       recipes: line.recipes,
       pantryMatches,
