@@ -1,4 +1,3 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireUser } from '../_shared/requireUser.ts'
 
 const corsHeaders = {
@@ -23,7 +22,7 @@ For quantities, convert fractions to decimals (1/2 = 0.5, 1/4 = 0.25, etc).
 For units, use: count, cup, tbsp, tsp, oz, lb, g, kg, ml, l, pack, unit.
 If no items are detected, return {"name": "", "ingredients": [], "instructions": []}.`
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
