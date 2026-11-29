@@ -78,7 +78,9 @@ function PantryDensitySetting() {
             )}
           >
             <span className="block text-sm font-medium text-gray-900">{choice.label}</span>
-            <span className="block text-xs text-gray-500">{choice.description}</span>
+            <span className={cn('block text-xs', density === choice.key ? 'text-gray-600' : 'text-gray-500')}>
+              {choice.description}
+            </span>
           </button>
         ))}
       </div>
@@ -182,7 +184,7 @@ export function SettingsPage() {
         </Card>
 
         {/* Version */}
-        <p className="text-center text-sm text-gray-400">
+        <p className="text-center text-sm text-gray-500">
           Pantry v0.1.0
         </p>
       </div>

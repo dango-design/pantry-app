@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, useId, Suspense } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Camera, Barcode, Receipt, Loader2, ShieldX } from 'lucide-react'
 import { Button } from '@/components/common'
@@ -109,6 +109,7 @@ export function AddItemPage() {
   const [processingImage, setProcessingImage] = useState(false)
 
   // Form state
+  const fieldId = useId()
   const [name, setName] = useState(editingItem?.name ?? '')
   const [brand, setBrand] = useState(editingItem?.brand ?? '')
   // Kept as text so values like "0.5" can be typed
@@ -539,10 +540,12 @@ export function AddItemPage() {
 
             {/* Name Field */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Name of item <span className="text-red-500">*</span>
+              <label htmlFor={`${fieldId}-name`} className="block text-sm font-medium text-gray-700 mb-1">
+                Name of item <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <input
+                id={`${fieldId}-name`}
+                aria-required="true"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -553,10 +556,11 @@ export function AddItemPage() {
 
             {/* Brand Field */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor={`${fieldId}-brand`} className="block text-sm font-medium text-gray-700 mb-1">
                 Brand
               </label>
               <input
+                id={`${fieldId}-brand`}
                 type="text"
                 value={brand}
                 onChange={(e) => {
@@ -571,10 +575,12 @@ export function AddItemPage() {
             {/* Quantity and Unit */}
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Qty <span className="text-red-500">*</span>
+                <label htmlFor={`${fieldId}-quantity`} className="block text-sm font-medium text-gray-700 mb-1">
+                  Qty <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <input
+                  id={`${fieldId}-quantity`}
+                  aria-required="true"
                   type="number"
                   value={quantity}
                   onChange={(e) => {
@@ -588,11 +594,13 @@ export function AddItemPage() {
                 />
               </div>
               <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Unit <span className="text-red-500">*</span>
+                <label htmlFor={`${fieldId}-unit`} className="block text-sm font-medium text-gray-700 mb-1">
+                  Unit <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
                   <select
+                    id={`${fieldId}-unit`}
+                    aria-required="true"
                     value={unit}
                     onChange={(e) => {
                       touched.current.add('unit')
@@ -613,11 +621,13 @@ export function AddItemPage() {
 
             {/* Category */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Category <span className="text-red-500">*</span>
+              <label htmlFor={`${fieldId}-category`} className="block text-sm font-medium text-gray-700 mb-1">
+                Category <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <div className="relative">
                 <select
+                  id={`${fieldId}-category`}
+                  aria-required="true"
                   value={category}
                   onChange={(e) => {
                     const newCategory = e.target.value as FoodCategory
@@ -644,11 +654,13 @@ export function AddItemPage() {
 
             {/* Storage Location */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Location <span className="text-red-500">*</span>
+              <label htmlFor={`${fieldId}-location`} className="block text-sm font-medium text-gray-700 mb-1">
+                Location <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <div className="relative">
                 <select
+                  id={`${fieldId}-location`}
+                  aria-required="true"
                   value={storageLocation}
                   onChange={(e) => {
                     const newLocation = e.target.value as StorageLocation
@@ -670,10 +682,11 @@ export function AddItemPage() {
 
             {/* Purchase date */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor={`${fieldId}-purchase-date`} className="block text-sm font-medium text-gray-700 mb-1">
                 Purchase date
               </label>
               <input
+                id={`${fieldId}-purchase-date`}
                 type="date"
                 value={purchaseDate}
                 onChange={(e) => {
@@ -686,10 +699,12 @@ export function AddItemPage() {
 
             {/* Expiration date */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Expiration date <span className="text-red-500">*</span>
+              <label htmlFor={`${fieldId}-expiration-date`} className="block text-sm font-medium text-gray-700 mb-1">
+                Expiration date <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <input
+                id={`${fieldId}-expiration-date`}
+                aria-required="true"
                 type="date"
                 value={expirationDate}
                 onChange={(e) => {

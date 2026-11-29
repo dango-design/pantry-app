@@ -18,7 +18,7 @@ async function itemCount(page: Page): Promise<number> {
 
 async function addItem(page: Page, name: string) {
   await page.goto('/add')
-  await page.getByPlaceholder('e.g. Chicken Breast').fill(name)
+  await page.getByLabel('Name of item').fill(name)
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page).toHaveURL('/')
 }
@@ -42,9 +42,9 @@ test('save stays disabled until the item has a name', async ({ page }) => {
   await page.goto('/add')
   const save = page.getByRole('button', { name: 'Save' })
   await expect(save).toBeDisabled()
-  await page.getByPlaceholder('e.g. Chicken Breast').fill('Kiwi')
+  await page.getByLabel('Name of item').fill('Kiwi')
   await expect(save).toBeEnabled()
-  await page.getByPlaceholder('e.g. Chicken Breast').fill('')
+  await page.getByLabel('Name of item').fill('')
   await expect(save).toBeDisabled()
 })
 

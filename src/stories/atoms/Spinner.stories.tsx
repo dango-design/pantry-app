@@ -82,7 +82,7 @@ export const InContext: Story = {
       <div className="flex items-center justify-center p-8 bg-gray-100 rounded-lg">
         <div className="text-center">
           <Spinner size="lg" />
-          <p className="mt-2 text-gray-500">Processing image...</p>
+          <p className="mt-2 text-gray-600">Processing image...</p>
         </div>
       </div>
     </div>
