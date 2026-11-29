@@ -1,4 +1,3 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { requireUser } from '../_shared/requireUser.ts'
 
 const corsHeaders = {
@@ -23,7 +22,7 @@ Prioritize recipes that use the most available ingredients.
 For units, use: count, cup, tbsp, tsp, oz, lb, g, kg, ml, l, pack, unit.
 Keep recipes practical and achievable with common pantry staples beyond the listed ingredients.`
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }

@@ -50,7 +50,7 @@ export default tseslint.config({
 }, {
   // Playwright tests run in Node, and their fixture callback is named `use`,
   // which the React hooks rule mistakes for a hook.
-  files: ['e2e/**/*.ts', 'playwright.config.ts', 'vitest.config.ts', 'scripts/**/*.ts'],
+  files: ['e2e/**/*.ts', 'playwright.config.ts', 'vitest.config.ts', 'scripts/**/*.ts', 'supabase/tests/**/*.ts'],
   languageOptions: { globals: globals.node },
   rules: { 'react-hooks/rules-of-hooks': 'off' },
 }, storybook.configs["flat/recommended"]);
