@@ -67,8 +67,11 @@ const UNIT_SPELLINGS: Record<string, QuantityUnit> = {
  */
 export function parseUnit(text: string | null | undefined): QuantityUnit {
   const unit = (text ?? '').trim().toLowerCase().replace(/\.$/, '')
-  if (unit in QUANTITY_UNITS) return unit as QuantityUnit
-  return UNIT_SPELLINGS[unit] ?? 'count'
+  // Own keys only: `in` and plain lookups also find "constructor", "__proto__"
+  // and other names inherited from Object.prototype
+  if (Object.prototype.hasOwnProperty.call(QUANTITY_UNITS, unit)) return unit as QuantityUnit
+  if (Object.prototype.hasOwnProperty.call(UNIT_SPELLINGS, unit)) return UNIT_SPELLINGS[unit]
+  return 'count'
 }
 
 // Units where "1 left" means you're down to the last one

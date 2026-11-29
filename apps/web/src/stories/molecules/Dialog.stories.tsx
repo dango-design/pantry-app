@@ -92,6 +92,7 @@ export const WarningDialog: Story = {
   args: {
     open: true,
     onClose: () => {},
+    ariaLabel: 'Items expiring soon',
     children: (
       <div className="text-center">
         <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">

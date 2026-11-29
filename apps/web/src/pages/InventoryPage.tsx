@@ -52,17 +52,18 @@ import { getStock, groupByProduct, type StockInfo } from '@pantry/core/stock'
 import type { FoodCategory, StorageLocation, FoodItem } from '@pantry/core'
 
 // Category chips configuration
+// color is the selected chip's background behind white text: Tailwind 700 shades, at least 4.5:1 with white
 const CATEGORY_CHIPS: { key: FoodCategory | 'all'; label: string; color: string }[] = [
-  { key: 'all', label: 'All', color: '#6B7280' },
-  { key: 'produce', label: 'Produce', color: '#22C55E' },
-  { key: 'dairy', label: 'Dairy', color: '#3B82F6' },
-  { key: 'meat', label: 'Meat', color: '#EF4444' },
-  { key: 'pantry', label: 'Shelf', color: '#8B5CF6' },
-  { key: 'frozen', label: 'Frozen', color: '#6366F1' },
-  { key: 'bakery', label: 'Bakery', color: '#F59E0B' },
-  { key: 'beverages', label: 'Drinks', color: '#06B6D4' },
-  { key: 'condiments', label: 'Condiments', color: '#EC4899' },
-  { key: 'snacks', label: 'Snacks', color: '#F97316' },
+  { key: 'all', label: 'All', color: '#374151' },
+  { key: 'produce', label: 'Produce', color: '#15803D' },
+  { key: 'dairy', label: 'Dairy', color: '#1D4ED8' },
+  { key: 'meat', label: 'Meat', color: '#B91C1C' },
+  { key: 'pantry', label: 'Shelf', color: '#6D28D9' },
+  { key: 'frozen', label: 'Frozen', color: '#4338CA' },
+  { key: 'bakery', label: 'Bakery', color: '#B45309' },
+  { key: 'beverages', label: 'Drinks', color: '#0E7490' },
+  { key: 'condiments', label: 'Condiments', color: '#BE185D' },
+  { key: 'snacks', label: 'Snacks', color: '#C2410C' },
 ]
 
 // Sort options
@@ -527,7 +528,7 @@ export function InventoryPage() {
                     style={isSelected ? { backgroundColor: chip.color, borderColor: chip.color } : undefined}
                   >
                     {chip.label}
-                    <span className={cn('ml-1.5 tabular-nums', isSelected ? 'text-white/80' : 'text-gray-400')}>
+                    <span className={cn('ml-1.5 tabular-nums', isSelected ? 'text-white' : 'text-gray-500')}>
                       {chip.key === 'all' ? products.length : (categoryCounts.get(chip.key) ?? 0)}
                     </span>
                   </button>
@@ -562,7 +563,8 @@ export function InventoryPage() {
                   {...tile.tile}
                   selected={selectedTile === tile.key}
                   onClick={() => setSelectedTile(selectedTile === tile.key ? null : tile.key)}
-                  controls={`tile-panel-${tile.key}`}
+                  // The panel only exists while its tile is selected, so only point at it then
+                  controls={selectedTile === tile.key ? `tile-panel-${tile.key}` : undefined}
                 />
               ))}
             </SummaryTileGrid>

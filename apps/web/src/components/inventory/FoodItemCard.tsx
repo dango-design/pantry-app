@@ -408,13 +408,13 @@ export function FoodItemCheckboxCard({
   const LocationIcon = getLocationIcon(item.storageLocation)
   const tone = CATEGORY_TONES[item.category] || CATEGORY_TONES.other
 
-  const textColor = checked ? '#9CA3AF' : M3.onSurface
+  // Checked items stay readable (gray-500, 4.8:1 on white); the line-through and faded thumbnail mark them done
+  const textColor = checked ? '#6B7280' : M3.onSurface
 
   return (
     <div
       className={cn(
         'flex items-center rounded-xl overflow-hidden cursor-pointer',
-        checked && 'opacity-60',
         className
       )}
       style={{

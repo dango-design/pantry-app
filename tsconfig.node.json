@@ -1,0 +1,22 @@
+// Type checks the Node-side files at the repo root: test configs, E2E tests and
+// the Supabase tests. Each app and package has its own tsconfig.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "types": ["node"]
+  },
+  "include": ["vitest.config.ts", "playwright.config.ts", "scripts/chromium-path.ts", "e2e/**/*.ts", "supabase/tests/**/*.ts"]
+}

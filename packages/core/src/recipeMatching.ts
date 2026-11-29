@@ -1,5 +1,6 @@
 import type { Recipe, RecipeIngredient, FoodItem } from './types'
 import { getDaysUntilExpiration } from './freshness'
+import { nameWords } from './nameWords'
 
 export interface IngredientMatch {
   ingredient: RecipeIngredient
@@ -16,31 +17,39 @@ export interface RecipeMatchResult {
   expiringIngredientsUsed: number
 }
 
+// Same word after nameWords, also for "es" plurals of words ending in "o":
+// "tomatoes" becomes "tomatoe", which matches "tomato"
+function sameWord(a: string, b: string): boolean {
+  if (a === b) return true
+  const [longer, shorter] = a.length > b.length ? [a, b] : [b, a]
+  return longer.endsWith('oe') && longer.slice(0, -1) === shorter
+}
+
+// Every word of `query` is a word of `words`
+function containsAllWords(words: string[], query: string[]): boolean {
+  return query.every((q) => words.some((w) => sameWord(w, q)))
+}
+
 /**
- * Check if a food item name matches a recipe ingredient name.
- * Tries exact match, then substring match, then substitutes.
+ * True when every word of one name is a whole word of the other, ignoring
+ * case, punctuation and plurals. "chicken" matches "Chicken Thighs" and
+ * "fresh basil" matches "Basil", but "egg" does not match "Eggplant". A name
+ * with no words matches nothing.
+ */
+function namesMatch(a: string, b: string): boolean {
+  const aWords = nameWords(a)
+  const bWords = nameWords(b)
+  if (aWords.length === 0 || bWords.length === 0) return false
+  return containsAllWords(aWords, bWords) || containsAllWords(bWords, aWords)
+}
+
+/**
+ * Check if a food item name matches a recipe ingredient name or one of its
+ * substitutes, by whole words in either direction (see namesMatch).
  */
 export function ingredientMatchesItem(ingredient: RecipeIngredient, item: FoodItem): boolean {
-  const ingredientName = ingredient.name.toLowerCase()
-  const itemName = item.name.toLowerCase()
-
-  // Exact match
-  if (ingredientName === itemName) return true
-
-  // Substring match (e.g., "chicken" matches "Chicken Thighs")
-  if (itemName.includes(ingredientName) || ingredientName.includes(itemName)) return true
-
-  // Check substitutes
-  if (ingredient.substitutes) {
-    for (const sub of ingredient.substitutes) {
-      const subLower = sub.toLowerCase()
-      if (subLower === itemName || itemName.includes(subLower) || subLower.includes(itemName)) {
-        return true
-      }
-    }
-  }
-
-  return false
+  if (namesMatch(ingredient.name, item.name)) return true
+  return (ingredient.substitutes ?? []).some((sub) => namesMatch(sub, item.name))
 }
 
 /**

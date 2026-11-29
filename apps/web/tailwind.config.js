@@ -5,10 +5,15 @@ import { colors, fontFamily } from '@pantry/tokens'
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  // Paths are relative to this file, not to the folder a command runs from.
+  // The story tests run from the repo root.
+  content: {
+    relative: true,
+    files: [
+      "./index.html",
+      "./src/**/*.{js,ts,jsx,tsx}",
+    ],
+  },
   theme: {
     extend: {
       colors: {

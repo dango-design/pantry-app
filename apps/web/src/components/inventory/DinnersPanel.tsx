@@ -93,7 +93,7 @@ export function DinnersPanel({ estimate, recipes }: DinnersPanelProps) {
           )}{' '}
           for {people}. {limit}
         </p>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-gray-600">
           An estimate from amounts, at about 6 oz of a main per person. Expired food and snacking fruit are left out.
         </p>
       </div>

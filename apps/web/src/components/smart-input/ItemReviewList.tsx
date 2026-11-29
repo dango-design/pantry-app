@@ -97,7 +97,7 @@ export function ItemReviewList({
         {/* Items list */}
         <div className="flex-1 min-h-0 overflow-y-auto">
           {items.length === 0 ? (
-            <div className="text-center py-16 text-gray-500">
+            <div className="text-center py-16 text-gray-600">
               <p>No items detected</p>
             </div>
           ) : (
@@ -116,7 +116,10 @@ export function ItemReviewList({
                     {/* Main row */}
                     <div className="flex items-center gap-3 p-3">
                       <button
+                        type="button"
                         onClick={() => toggleItem(item.id)}
+                        aria-label={`Include ${item.name}`}
+                        aria-pressed={item.selected}
                         className={cn(
                           'w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0',
                           item.selected
@@ -124,7 +127,7 @@ export function ItemReviewList({
                             : 'border-gray-300'
                         )}
                       >
-                        {item.selected && <Check className="h-4 w-4 text-white" />}
+                        {item.selected && <Check className="h-4 w-4 text-white" aria-hidden="true" />}
                       </button>
 
                       <FoodThumbnail
@@ -153,17 +156,22 @@ export function ItemReviewList({
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => setEditingId(isEditing ? null : item.id)}
+                        aria-label={`Edit ${item.name}`}
+                        aria-expanded={isEditing}
                         className="p-2 text-gray-400 hover:text-gray-600"
                       >
-                        <Edit2 className="h-4 w-4" />
+                        <Edit2 className="h-4 w-4" aria-hidden="true" />
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => removeItem(item.id)}
+                        aria-label={`Remove ${item.name}`}
                         className="p-2 text-gray-400 hover:text-red-600"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -171,8 +179,9 @@ export function ItemReviewList({
                     {isEditing && (
                       <div className="px-4 pb-4 pt-2 border-t border-gray-100 space-y-3">
                         <div>
-                          <label className="text-xs text-gray-500 mb-1 block">Name</label>
+                          <label htmlFor={`${item.id}-name`} className="text-xs text-gray-500 mb-1 block">Name</label>
                           <Input
+                            id={`${item.id}-name`}
                             value={item.name}
                             onChange={(e) => updateDetails(item, { name: e.target.value })}
                           />
@@ -180,17 +189,19 @@ export function ItemReviewList({
 
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="text-xs text-gray-500 mb-1 block">Quantity</label>
+                            <label htmlFor={`${item.id}-quantity`} className="text-xs text-gray-500 mb-1 block">Quantity</label>
                             <Input
+                              id={`${item.id}-quantity`}
                               type="number"
                               value={item.quantity}
                               onChange={(e) => updateItem(item.id, { quantity: Number(e.target.value) || 1 })}
                             />
                           </div>
                           <div>
-                            <label className="text-xs text-gray-500 mb-1 block">Unit</label>
+                            <label htmlFor={`${item.id}-unit`} className="text-xs text-gray-500 mb-1 block">Unit</label>
                             <div className="relative">
                               <select
+                                id={`${item.id}-unit`}
                                 value={item.quantityUnit}
                                 onChange={(e) => updateItem(item.id, { quantityUnit: e.target.value as QuantityUnit })}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
@@ -206,9 +217,10 @@ export function ItemReviewList({
 
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="text-xs text-gray-500 mb-1 block">Category</label>
+                            <label htmlFor={`${item.id}-category`} className="text-xs text-gray-500 mb-1 block">Category</label>
                             <div className="relative">
                               <select
+                                id={`${item.id}-category`}
                                 value={item.category}
                                 onChange={(e) => updateDetails(item, { category: e.target.value as FoodCategory })}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
@@ -221,9 +233,10 @@ export function ItemReviewList({
                             </div>
                           </div>
                           <div>
-                            <label className="text-xs text-gray-500 mb-1 block">Storage</label>
+                            <label htmlFor={`${item.id}-storage`} className="text-xs text-gray-500 mb-1 block">Storage</label>
                             <div className="relative">
                               <select
+                                id={`${item.id}-storage`}
                                 value={item.storageLocation}
                                 onChange={(e) => updateDetails(item, { storageLocation: e.target.value as StorageLocation })}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
@@ -239,8 +252,9 @@ export function ItemReviewList({
 
                         {item.expirationDate !== undefined && (
                           <div>
-                            <label className="text-xs text-gray-500 mb-1 block">Expiration date</label>
+                            <label htmlFor={`${item.id}-expiration`} className="text-xs text-gray-500 mb-1 block">Expiration date</label>
                             <input
+                              id={`${item.id}-expiration`}
                               type="date"
                               value={item.expirationDate}
                               onChange={(e) => updateItem(item.id, { expirationDate: e.target.value, expirationEdited: true })}

@@ -1,20 +1,22 @@
-import { category, categoryTone, location } from '@pantry/tokens'
+import { category, categoryChip, categoryTone, location } from '@pantry/tokens'
 import type { FoodCategory, StorageLocation, QuantityUnit } from './types'
 
 // Category configuration with colors and icons. Colors come from @pantry/tokens.
-export const CATEGORIES: Record<FoodCategory, { label: string; color: string; icon: string }> = {
-  produce: { label: 'Produce', color: category.produce, icon: 'leaf' },
-  dairy: { label: 'Dairy', color: category.dairy, icon: 'milk' },
-  meat: { label: 'Meat', color: category.meat, icon: 'beef' },
-  seafood: { label: 'Seafood', color: category.seafood, icon: 'fish' },
-  bakery: { label: 'Bakery', color: category.bakery, icon: 'croissant' },
-  frozen: { label: 'Frozen', color: category.frozen, icon: 'snowflake' },
-  pantry: { label: 'Pantry', color: category.pantry, icon: 'package' },
-  beverages: { label: 'Beverages', color: category.beverages, icon: 'cup-soda' },
-  condiments: { label: 'Condiments', color: category.condiments, icon: 'droplet' },
-  snacks: { label: 'Snacks', color: category.snacks, icon: 'cookie' },
-  prepared: { label: 'Prepared', color: category.prepared, icon: 'utensils' },
-  other: { label: 'Other', color: category.other, icon: 'box' },
+// color: the bright brand color for strips, badges and icons.
+// chipColor: a darker shade of the same hue, the background of a selected chip with white text (at least 4.5:1).
+export const CATEGORIES: Record<FoodCategory, { label: string; color: string; chipColor: string; icon: string }> = {
+  produce: { label: 'Produce', color: category.produce, chipColor: categoryChip.produce, icon: 'leaf' },
+  dairy: { label: 'Dairy', color: category.dairy, chipColor: categoryChip.dairy, icon: 'milk' },
+  meat: { label: 'Meat', color: category.meat, chipColor: categoryChip.meat, icon: 'beef' },
+  seafood: { label: 'Seafood', color: category.seafood, chipColor: categoryChip.seafood, icon: 'fish' },
+  bakery: { label: 'Bakery', color: category.bakery, chipColor: categoryChip.bakery, icon: 'croissant' },
+  frozen: { label: 'Frozen', color: category.frozen, chipColor: categoryChip.frozen, icon: 'snowflake' },
+  pantry: { label: 'Pantry', color: category.pantry, chipColor: categoryChip.pantry, icon: 'package' },
+  beverages: { label: 'Beverages', color: category.beverages, chipColor: categoryChip.beverages, icon: 'cup-soda' },
+  condiments: { label: 'Condiments', color: category.condiments, chipColor: categoryChip.condiments, icon: 'droplet' },
+  snacks: { label: 'Snacks', color: category.snacks, chipColor: categoryChip.snacks, icon: 'cookie' },
+  prepared: { label: 'Prepared', color: category.prepared, chipColor: categoryChip.prepared, icon: 'utensils' },
+  other: { label: 'Other', color: category.other, chipColor: categoryChip.other, icon: 'box' },
 }
 
 // Softer per-category tones for item cards and image placeholders (the vibrant CATEGORIES colors stay on chips/badges).

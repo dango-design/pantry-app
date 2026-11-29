@@ -38,12 +38,40 @@ export const category = {
   other: '#6B7280',
 } as const
 
+/**
+ * A darker shade (Tailwind 700) of each category color. It is the background of a
+ * selected category chip, so white text on it must reach at least 4.5:1.
+ */
+export const categoryChip = {
+  produce: '#15803D',
+  dairy: '#1D4ED8',
+  meat: '#B91C1C',
+  seafood: '#0E7490',
+  bakery: '#B45309',
+  frozen: '#4338CA',
+  pantry: '#6D28D9',
+  beverages: '#BE185D',
+  condiments: '#C2410C',
+  snacks: '#4D7C0F',
+  prepared: '#0F766E',
+  other: '#374151',
+} as const
+
 /** How close an item is to its date. */
 export const freshness = {
   fresh: '#22C55E',
   useSoon: '#EAB308',
   expiring: '#F97316',
   expired: '#EF4444',
+} as const
+
+/**
+ * Text colors for the "days left" label. Darker than `freshness` so the text reaches
+ * at least 4.5:1 on white.
+ */
+export const freshnessText = {
+  warning: '#C2410C', // orange-700, 5.2:1 on white
+  urgent: '#DC2626', // red-600, 4.8:1 on white
 } as const
 
 /** One color per storage location. */

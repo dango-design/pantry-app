@@ -173,8 +173,8 @@ export function BarcodeScanner({ onScan, onCode, onCancel, title = 'Scan barcode
     <div className="fixed inset-0 z-50 bg-black">
       {/* Header */}
       <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-black/50 to-transparent">
-        <button onClick={handleCancel} className="p-2 text-white">
-          <X className="h-6 w-6" />
+        <button type="button" onClick={handleCancel} className="p-2 text-white" aria-label="Close camera">
+          <X className="h-6 w-6" aria-hidden="true" />
         </button>
         <h2 className="text-white font-medium">{title}</h2>
         <div className="w-10" />

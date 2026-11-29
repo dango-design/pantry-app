@@ -26,6 +26,7 @@ const preview: Preview = {
       },
     },
     layout: 'centered',
+    a11y: { test: 'error' },
     backgrounds: {
       default: 'light',
       values: [

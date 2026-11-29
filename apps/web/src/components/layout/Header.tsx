@@ -31,8 +31,8 @@ export function Header({
       <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
         {/* Left side */}
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="p-2" onClick={onMenuClick}>
-            <Menu className="h-5 w-5" />
+          <Button variant="ghost" size="sm" className="p-2" onClick={onMenuClick} aria-label="Open menu">
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </Button>
           <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
         </div>
@@ -40,13 +40,13 @@ export function Header({
         {/* Right side */}
         <div className="flex items-center gap-1">
           {showSearch && (
-            <Button variant="ghost" size="sm" className="p-2" onClick={onSearchClick}>
-              <Search className="h-5 w-5" />
+            <Button variant="ghost" size="sm" className="p-2" onClick={onSearchClick} aria-label="Search">
+              <Search className="h-5 w-5" aria-hidden="true" />
             </Button>
           )}
           {showAdd && (
-            <Button variant="ghost" size="sm" className="p-2" onClick={onAddClick}>
-              <Plus className="h-5 w-5" />
+            <Button variant="ghost" size="sm" className="p-2" onClick={onAddClick} aria-label="Add item">
+              <Plus className="h-5 w-5" aria-hidden="true" />
             </Button>
           )}
         </div>

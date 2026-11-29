@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
-import { freshness, neutral } from '@pantry/tokens'
+import { freshnessText, neutral } from '@pantry/tokens'
 
 export type FreshnessLevel = 'fresh' | 'warning' | 'urgent'
 
@@ -58,7 +58,7 @@ export function formatExpirationText(expirationDate: string): string {
 
 // Colors from @pantry/tokens: gray (>7 days), orange (4-7 days), red (<=3 days or expired)
 export const FRESHNESS_COLORS: Record<FreshnessLevel, string> = {
-  fresh: neutral[500], // more than 7 days
-  warning: freshness.expiring, // 4-7 days
-  urgent: freshness.expired, // 3 days or less, or expired
+  fresh: neutral[500], // gray, more than 7 days
+  warning: freshnessText.warning, // orange, 4-7 days
+  urgent: freshnessText.urgent, // red, 3 days or less, or expired
 }

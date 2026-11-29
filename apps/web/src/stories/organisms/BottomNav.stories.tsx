@@ -21,7 +21,7 @@ const meta = {
     (Story) => (
       <div className="h-screen bg-gray-100 relative">
         <div className="p-4">
-          <p className="text-gray-400 text-xs">
+          <p className="text-gray-600 text-xs">
             The bottom nav highlights the active route.
           </p>
         </div>
