@@ -45,7 +45,10 @@ export default async function setup(project: TestProject) {
   }
   const missing = Object.entries(env).filter(([, value]) => !value).map(([key]) => key)
   if (missing.length) {
-    throw new Error(`supabase status did not report: ${missing.join(', ')}. Is the stack fully started?`)
+    throw new Error(
+      `supabase status did not report: ${missing.join(', ')}. A container has stopped. ` +
+        'Restart the stack with: npm run db:stop && npm run db:start',
+    )
   }
 
   // A stack started before a migration file was added does not have it.
