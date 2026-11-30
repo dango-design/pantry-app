@@ -1,6 +1,7 @@
 // A colored box with an icon and a sentence, for an error, a warning or a note inside a screen or form.
 
-import { StyleSheet, View } from 'react-native'
+import { useEffect } from 'react'
+import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native'
 import { Icon, type IconName } from './Icon'
 import { Text } from './Text'
 import { colors, radii, spacing } from './theme'
@@ -23,14 +24,26 @@ const toneStyle: Record<NoticeTone, { background: string; text: string; icon: Ic
 export function Notice({ message, tone = 'info', title }: NoticeProps) {
   const look = toneStyle[tone]
   const isError = tone === 'error'
+  // What a screen reader says for an error box: the title, then the message.
+  const alertLabel = isError ? [title, message].filter(Boolean).join(', ') : undefined
+
+  // iOS only: asks VoiceOver to read an error out when it appears or its text changes. iOS ignores
+  // accessibilityLiveRegion and the alert role does not announce anything there. Android must not
+  // run this, because TalkBack already reads the box out and would say it twice.
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || !alertLabel) return
+    // queue: wait for current speech, so two errors on one screen do not cut each other off.
+    AccessibilityInfo.announceForAccessibilityWithOptions(alertLabel, { queue: true })
+  }, [alertLabel])
+
   return (
     <View
       style={[styles.box, { backgroundColor: look.background }]}
-      // A screen reader treats an error box as one alert and reads the title, then the message.
+      // A screen reader treats an error box as one alert.
       // The alert role has no effect unless the View is also `accessible`.
       accessible={isError ? true : undefined}
       accessibilityRole={isError ? 'alert' : undefined}
-      accessibilityLabel={isError ? [title, message].filter(Boolean).join(', ') : undefined}
+      accessibilityLabel={alertLabel}
       // Android only: asks TalkBack to read the box out when it appears or its text changes.
       accessibilityLiveRegion={isError ? 'polite' : 'none'}
     >

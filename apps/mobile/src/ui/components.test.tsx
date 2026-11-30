@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native'
+import { AccessibilityInfo, Platform } from 'react-native'
 import { Button } from './Button'
 import { ChoiceChips } from './ChoiceChips'
 import { EmptyState } from './EmptyState'
@@ -140,5 +141,62 @@ describe('EmptyState and Notice', () => {
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
     // The Notice's outer View is the only thing rendered, so it is the root
     expect(screen.root).toHaveProp('accessibilityLiveRegion', 'none')
+  })
+})
+
+describe('Notice read out by VoiceOver and TalkBack', () => {
+  // Tests run as iOS unless they change Platform.OS
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+
+  beforeEach(() => announce.mockClear())
+
+  test('on iOS an error is announced once when it appears, behind any current speech', async () => {
+    await render(<Notice tone="error" title="Sync failed" message="Couldn't reach the server." />)
+    expect(announce.mock.calls).toEqual([["Sync failed, Couldn't reach the server.", { queue: true }]])
+  })
+
+  test('on iOS an error is announced again only when its text changes', async () => {
+    const { rerender } = await render(<Notice tone="error" message="Enter your email address." />)
+    await rerender(<Notice tone="error" message="Enter your email address." />)
+    expect(announce).toHaveBeenCalledTimes(1)
+
+    await rerender(<Notice tone="error" message="Enter your password." />)
+    expect(announce).toHaveBeenCalledTimes(2)
+    expect(announce).toHaveBeenLastCalledWith('Enter your password.', { queue: true })
+
+    await rerender(<Notice tone="error" title="Sign-in failed" message="Enter your password." />)
+    expect(announce).toHaveBeenCalledTimes(3)
+    expect(announce).toHaveBeenLastCalledWith('Sign-in failed, Enter your password.', { queue: true })
+  })
+
+  test('on iOS two errors on one screen are each announced once', async () => {
+    await render(
+      <>
+        <Notice tone="error" message="Couldn't load your household." />
+        <Notice tone="error" message="Network request failed" />
+      </>
+    )
+    expect(announce.mock.calls.map(([text]) => text)).toEqual(["Couldn't load your household.", 'Network request failed'])
+  })
+
+  test.each(['info', 'warning', 'success'] as const)('on iOS a %s Notice is not announced', async (tone) => {
+    const { rerender } = await render(<Notice tone={tone} message="Demo data stays on this phone." />)
+    await rerender(<Notice tone={tone} message="Recipe imported." />)
+    expect(announce).not.toHaveBeenCalled()
+  })
+
+  test('on Android the app does not announce, so TalkBack reads the live region only once', async () => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android')
+    const plainAnnounce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility')
+    plainAnnounce.mockClear()
+    try {
+      const { rerender } = await render(<Notice tone="error" message="Couldn't reach the server." />)
+      await rerender(<Notice tone="error" message="Still offline." />)
+      expect(screen.getByRole('alert')).toHaveProp('accessibilityLiveRegion', 'polite')
+      expect(announce).not.toHaveBeenCalled()
+      expect(plainAnnounce).not.toHaveBeenCalled()
+    } finally {
+      os.restore()
+    }
   })
 })
