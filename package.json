@@ -15,14 +15,15 @@
     "lint": "eslint .",
     "storybook": "npm run storybook -w @pantry/web --",
     "build-storybook": "npm run build-storybook -w @pantry/web --",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit --project mobile",
+    "test:mobile": "npm run test -w @pantry/mobile --",
     "test:stories": "vitest run --project storybook",
     "test:e2e": "playwright test",
     "test:db": "vitest run --project db",
     "db:start": "scripts/supabase.sh start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor",
     "db:reset": "scripts/supabase.sh db reset",
     "db:stop": "scripts/supabase.sh stop --no-backup",
-    "test:watch": "vitest --project unit",
+    "test:watch": "vitest --project unit --project mobile",
     "typecheck:packages": "tsc --noEmit -p packages/verdict-engine && tsc --noEmit -p packages/food-data && tsc --noEmit -p packages/core && tsc --noEmit -p packages/core/tsconfig.test.json && tsc --noEmit -p packages/tokens && tsc --noEmit -p packages/data && tsc --noEmit -p packages/data/tsconfig.test.json",
     "typecheck:web": "tsc -b apps/web",
     "typecheck:mobile": "npm run typecheck -w @pantry/mobile",
@@ -30,7 +31,7 @@
     "sync:shared": "node scripts/sync-shared.mjs",
     "check:shared": "node scripts/sync-shared.mjs --check",
     "gen:dictionary": "node scripts/gen-dictionary-sql.mjs --out supabase/migrations/007_allergy_dictionary.sql",
-    "verify": "npm run lint && npm run typecheck && npm run check:shared && npm test && npm run build && npm run test:stories && npm run test:e2e"
+    "verify": "npm run lint && npm run typecheck && npm run check:shared && npm test && npm run test:mobile && npm run build && npm run test:stories && npm run test:e2e"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

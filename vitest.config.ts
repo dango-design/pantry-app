@@ -6,10 +6,14 @@ import { chromiumExecutablePath } from './scripts/chromium-path'
 
 const executablePath = chromiumExecutablePath()
 const webRoot = path.join(__dirname, 'apps/web')
+const mobileRoot = path.join(__dirname, 'apps/mobile')
 
-// Three projects:
+// Four projects:
 // - unit: Node tests for the shared packages (packages/*), the web app's logic (apps/web/src),
-//   and the RLS tests that run on PGlite (supabase/tests/rls.test.ts). `npm test` runs only this one.
+//   and the RLS tests that run on PGlite (supabase/tests/rls.test.ts). `npm test` runs this one and mobile.
+// - mobile: Node tests for the phone app's logic (apps/mobile/src/**/*.test.ts). A separate project
+//   because "@/..." means apps/mobile/src there. Tests that render components (*.test.tsx) run in
+//   Jest instead: `npm run test:mobile`, configured in apps/mobile/jest.config.js.
 // - storybook: renders every story in apps/web/src in headless Chromium and runs its play function.
 //   A story that throws, or whose play function fails, fails the run. `npm run test:stories`.
 // - db: tests against a local Supabase stack (migrations, row-level security, functions, edge
@@ -35,6 +39,21 @@ export default defineConfig({
             'supabase/tests/rls.test.ts',
           ],
           testTimeout: 30_000,
+        },
+      },
+      {
+        // Not `extends: true`: the root "@" alias points at the web app
+        resolve: {
+          alias: {
+            '@': path.join(mobileRoot, 'src'),
+            // React Native's own source is Flow, which Node cannot run. See the stub for what it has.
+            'react-native': path.join(mobileRoot, 'test/react-native-stub.ts'),
+          },
+        },
+        test: {
+          name: 'mobile',
+          root: mobileRoot,
+          include: ['src/**/*.test.ts'],
         },
       },
       {
