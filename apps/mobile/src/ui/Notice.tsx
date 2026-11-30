@@ -22,11 +22,17 @@ const toneStyle: Record<NoticeTone, { background: string; text: string; icon: Ic
 
 export function Notice({ message, tone = 'info', title }: NoticeProps) {
   const look = toneStyle[tone]
+  const isError = tone === 'error'
   return (
     <View
       style={[styles.box, { backgroundColor: look.background }]}
-      accessibilityRole={tone === 'error' ? 'alert' : undefined}
-      accessibilityLiveRegion={tone === 'error' ? 'polite' : 'none'}
+      // A screen reader treats an error box as one alert and reads the title, then the message.
+      // The alert role has no effect unless the View is also `accessible`.
+      accessible={isError ? true : undefined}
+      accessibilityRole={isError ? 'alert' : undefined}
+      accessibilityLabel={isError ? [title, message].filter(Boolean).join(', ') : undefined}
+      // Android only: asks TalkBack to read the box out when it appears or its text changes.
+      accessibilityLiveRegion={isError ? 'polite' : 'none'}
     >
       <Icon name={look.icon} size={20} color={look.text} />
       <View style={styles.text}>
