@@ -9,7 +9,7 @@ import { TONE_FILL, TONE_TEXT, type TileTone } from './tones'
 
 export interface TileBarSegment {
   /** Share of the bar, in any unit: segments are scaled to their total */
-  value: number
+  amount: number
   tone: TileTone
 }
 
@@ -25,7 +25,7 @@ export interface SummaryTileProps {
 }
 
 export function SummaryTile({ label, value, valueSuffix, status, bar, selected = false, onPress }: SummaryTileProps) {
-  const barTotal = bar?.reduce((sum, segment) => sum + segment.value, 0) ?? 0
+  const barTotal = bar?.reduce((sum, segment) => sum + segment.amount, 0) ?? 0
   return (
     <View style={[styles.tile, selected && styles.selected]}>
       <Pressable
@@ -52,8 +52,8 @@ export function SummaryTile({ label, value, valueSuffix, status, bar, selected =
         {bar && barTotal > 0 ? (
           <View style={styles.bar}>
             {bar.map((segment, index) =>
-              segment.value > 0 ? (
-                <View key={index} style={{ flex: segment.value, backgroundColor: TONE_FILL[segment.tone] }} />
+              segment.amount > 0 ? (
+                <View key={index} style={{ flex: segment.amount, backgroundColor: TONE_FILL[segment.tone] }} />
               ) : null
             )}
           </View>

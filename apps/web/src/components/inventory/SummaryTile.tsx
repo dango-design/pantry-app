@@ -21,7 +21,7 @@ const BAR_FILL: Record<TileTone, string> = {
 
 export interface TileBarSegment {
   /** Share of the bar, in any unit: segments are scaled to their total */
-  value: number
+  amount: number
   tone: TileTone
 }
 
@@ -58,7 +58,7 @@ export function SummaryTile({
   controls,
   className,
 }: SummaryTileProps) {
-  const barTotal = bar?.reduce((sum, segment) => sum + segment.value, 0) ?? 0
+  const barTotal = bar?.reduce((sum, segment) => sum + segment.amount, 0) ?? 0
 
   return (
     <button
@@ -85,7 +85,7 @@ export function SummaryTile({
             <span
               key={i}
               className={cn('h-full', BAR_FILL[segment.tone])}
-              style={{ width: `${(segment.value / barTotal) * 100}%` }}
+              style={{ width: `${(segment.amount / barTotal) * 100}%` }}
             />
           ))}
         </span>
