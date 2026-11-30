@@ -33,9 +33,20 @@ jobs:
       # Fails if supabase/functions/_shared is out of date with packages/.
       - run: npm run check:shared
       - run: npm test
+      # Keeps Jest's transform cache from one run to the next. Without it, every
+      # Jest worker runs Babel over the whole phone app and React Native, Expo and
+      # expo-router first: about a minute of CPU time. The first screen test in each
+      # file then takes 15-20 s on a runner instead of under 1 s. Jest keys each
+      # entry by file content and config, so an old entry is never used for a
+      # changed file. Most entries come from node_modules, hence the lockfile key.
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/jest-cache
+          key: jest-${{ runner.os }}-${{ hashFiles('package-lock.json', 'apps/mobile/jest.config.js', 'apps/mobile/test/babel-dynamic-import.js') }}
+          restore-keys: jest-${{ runner.os }}-
       # Renders the phone app's screens and shared UI in Jest (jest-expo and
       # React Native Testing Library). No device or emulator.
-      - run: npm run test:mobile
+      - run: npm run test:mobile -- --cacheDirectory="$RUNNER_TEMP/jest-cache"
       - run: npm run build
       # Catches stories that no longer compile.
       - run: npm run build-storybook
