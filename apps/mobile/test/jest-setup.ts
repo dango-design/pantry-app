@@ -1,6 +1,11 @@
 // Runs before every component test file (see jest.config.js).
 
 import '@testing-library/react-native/matchers'
+import { configure } from '@testing-library/react-native'
+
+// findBy* and waitFor give up after 1 s by default. A screen rendered through the whole app can
+// take longer than that on a CI runner, so they wait up to 5 s. A missing element still fails.
+configure({ asyncUtilTimeout: 5_000 })
 
 // Native modules that have no JavaScript version. Their packages ship these mocks for Jest.
 jest.mock('@react-native-async-storage/async-storage', () =>
