@@ -16,8 +16,10 @@ module.exports = {
   // Reanimated 4 and Worklets run their web code in Jest. Their resolver picks those files.
   resolver: 'react-native-reanimated/jest/resolver',
   setupFilesAfterEnv: ['<rootDir>/test/jest-setup.ts'],
-  // The screen tests render the whole app. The first one in each file loads and compiles every
-  // route, which takes 2-3 s on a fast laptop with an empty cache and longer on a CI runner.
+  // The screen tests render the whole app. With an empty Jest cache, the first one in each file
+  // waits while Babel transforms every route and React Native, Expo and expo-router: about 6 s on
+  // a laptop and 15-20 s on a CI runner, against under 1 s with a warm cache. CI keeps the cache
+  // between runs (see .github/workflows/ci.yml), but a new package-lock.json starts it over.
   // Jest's default of 5 s per test is too tight for that. See also asyncUtilTimeout in jest-setup.ts.
   testTimeout: 30_000,
   transform: {
