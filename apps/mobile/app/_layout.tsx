@@ -42,10 +42,29 @@ function RootNavigator() {
     }
   }, [loading, splashHidden])
 
+  // True once the first sign-in check has finished. It never goes back to false.
+  const [started, setStarted] = useState(!loading)
+  if (!loading && !started) setStarted(true)
+
   const signedIn = user !== null
 
-  // The Stack always stays mounted so navigation keeps its place. While
-  // sign-in or setup is running, a cover sits on top of it.
+  // At startup, nothing renders until we know whether someone is signed in.
+  // Stack.Protected has no "not known yet" state: a locked screen is replaced
+  // with "/" straight away. If the Stack were mounted while `user` is still
+  // null, a link the app was opened with (say, to a pantry item) would be
+  // dropped. Expo Router keeps the link until the first navigator mounts, so
+  // mounting the Stack later opens the linked screen.
+  //
+  // After that the Stack stays mounted so navigation keeps its place. When
+  // sign-in or setup runs again later, a cover sits on top of it.
+  if (!started) {
+    return (
+      <View style={styles.fill}>
+        <LoadingView message="Opening your pantry…" />
+      </View>
+    )
+  }
+
   return (
     <View style={styles.fill}>
       <Stack screenOptions={stackScreenOptions}>

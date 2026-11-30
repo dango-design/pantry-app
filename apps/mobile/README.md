@@ -61,8 +61,10 @@ file. To override them, set the `EXPO_PUBLIC_` names in your shell or in `apps/m
 
 The root layout (`app/_layout.tsx`) wraps everything in `GestureHandlerRootView`,
 `SafeAreaProvider` and `PantryAuthProvider`. The splash screen stays up until the auth state is
-known. While sign-in or first-time setup runs, a loading cover sits on top. If setup fails and the
-phone has no saved household, a screen says so with "Try again" and "Sign out".
+known. Until then the root layout renders no screens at all, so a link the app was opened with
+(such as `pantry://pantry/item/<id>`) is still there when the screens mount. After that, while
+sign-in or first-time setup runs again, a loading cover sits on top. If setup fails and the phone
+has no saved household, a screen says so with "Try again" and "Sign out".
 
 Signed out, only the `(auth)` screens exist. Signed in or in demo mode, the tabs and Settings
 exist. `Stack.Protected` in the root layout does this, and `app/index.tsx` sends `/` to the right
