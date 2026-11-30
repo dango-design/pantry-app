@@ -121,15 +121,24 @@ describe('EmptyState and Notice', () => {
     expect(onPress).toHaveBeenCalled()
   })
 
-  test('an error Notice is read out when it appears; an info Notice is not', async () => {
-    await render(
-      <>
-        <Notice tone="error" message="Couldn't reach the server." />
-        <Notice tone="info" message="Demo data stays on this phone." />
-      </>
-    )
-    // The Notice's outer View is the parent of its text
-    expect(screen.getByText("Couldn't reach the server.").parent?.parent).toHaveProp('accessibilityLiveRegion', 'polite')
-    expect(screen.getByText('Demo data stays on this phone.').parent?.parent).toHaveProp('accessibilityLiveRegion', 'none')
+  test('an error Notice is an alert that is read out when it appears', async () => {
+    await render(<Notice tone="error" message="Couldn't reach the server." />)
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveAccessibleName("Couldn't reach the server.")
+    expect(alert).toHaveProp('accessibilityLiveRegion', 'polite')
+    expect(screen.getByText("Couldn't reach the server.")).toBeOnTheScreen()
+  })
+
+  test('an error Notice with a title reads the title, then the message', async () => {
+    await render(<Notice tone="error" title="Sync failed" message="Couldn't reach the server." />)
+    expect(screen.getByRole('alert')).toHaveAccessibleName("Sync failed, Couldn't reach the server.")
+  })
+
+  test('an info Notice is not an alert and is not read out when it appears', async () => {
+    await render(<Notice tone="info" message="Demo data stays on this phone." />)
+    expect(screen.getByText('Demo data stays on this phone.')).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    // The Notice's outer View is the only thing rendered, so it is the root
+    expect(screen.root).toHaveProp('accessibilityLiveRegion', 'none')
   })
 })
