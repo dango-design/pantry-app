@@ -60,9 +60,9 @@ export const WithBar: Story = {
     valueSuffix: '/22',
     status: undefined,
     bar: [
-      { value: 18, tone: 'green' },
-      { value: 3, tone: 'orange' },
-      { value: 1, tone: 'red' },
+      { amount: 18, tone: 'green' },
+      { amount: 3, tone: 'orange' },
+      { amount: 1, tone: 'red' },
     ],
   },
 }
@@ -87,9 +87,9 @@ export const Grid: Story = {
           value={18}
           valueSuffix="/22"
           bar={[
-            { value: 18, tone: 'green' },
-            { value: 3, tone: 'orange' },
-            { value: 1, tone: 'red' },
+            { amount: 18, tone: 'green' },
+            { amount: 3, tone: 'orange' },
+            { amount: 1, tone: 'red' },
           ]}
           selected={selected === 'staples'}
           onClick={toggle('staples')}

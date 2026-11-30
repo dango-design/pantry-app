@@ -253,9 +253,9 @@ export function PantryHome() {
             ? { status: { text: 'All stocked', tone: 'green' as const } }
             : {
                 bar: [
-                  { value: staplesSummary.stocked, tone: 'green' as const },
-                  { value: staplesSummary.low, tone: 'orange' as const },
-                  { value: staplesSummary.out, tone: 'red' as const },
+                  { amount: staplesSummary.stocked, tone: 'green' as const },
+                  { amount: staplesSummary.low, tone: 'orange' as const },
+                  { amount: staplesSummary.out, tone: 'red' as const },
                 ],
               }),
       },
