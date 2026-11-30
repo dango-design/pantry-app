@@ -231,6 +231,8 @@ and one console warning each, and keeps syncing the other tables. The same goes 
    must replace changed rows with new objects and give new rows `newId()`.
 4. Write `xToRow` and `xFromRow` in `packages/data/src/sync/mappers.ts`, with a round-trip test.
 5. Add an entry to `TABLES` in `packages/data/src/sync/tables.ts`, after any table it references.
+   Add a row of the new kind to `addOneOfEach` in `supabase/tests/sync.test.ts`, with every
+   optional field set, so the test checks it against the real database.
 6. If the table is new on the hosted project, set `newTable: true` until it is applied.
 
 ### Known limits

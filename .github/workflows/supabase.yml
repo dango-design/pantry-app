@@ -1,12 +1,18 @@
 name: Supabase
 
 # Runs when a push changes anything under supabase/ (migrations, edge functions,
-# config, these tests), the CLI wrapper, or this file. Starts the local Supabase
-# stack in Docker and runs the database tests against it. See supabase/tests/README.md.
+# config, these tests), the app's sync code and the types it maps, the CLI
+# wrapper, or this file. Starts the local Supabase stack in Docker and runs the
+# database tests against it. See supabase/tests/README.md.
 on:
   push:
     paths:
       - 'supabase/**'
+      # sync.test.ts runs this code against the database
+      - 'packages/data/**'
+      - 'packages/core/src/types.ts'
+      - 'packages/core/src/database.ts'
+      - 'packages/core/src/allergy/types.ts'
       - 'scripts/supabase.sh'
       - '.github/workflows/supabase.yml'
   workflow_dispatch:
