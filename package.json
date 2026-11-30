@@ -16,6 +16,7 @@
     "storybook": "npm run storybook -w @pantry/web --",
     "build-storybook": "npm run build-storybook -w @pantry/web --",
     "test": "vitest run --project unit --project mobile",
+    "test:mobile": "npm run test -w @pantry/mobile --",
     "test:stories": "vitest run --project storybook",
     "test:e2e": "playwright test",
     "test:db": "vitest run --project db",
@@ -30,7 +31,7 @@
     "sync:shared": "node scripts/sync-shared.mjs",
     "check:shared": "node scripts/sync-shared.mjs --check",
     "gen:dictionary": "node scripts/gen-dictionary-sql.mjs --out supabase/migrations/007_allergy_dictionary.sql",
-    "verify": "npm run lint && npm run typecheck && npm run check:shared && npm test && npm run build && npm run test:stories && npm run test:e2e"
+    "verify": "npm run lint && npm run typecheck && npm run check:shared && npm test && npm run test:mobile && npm run build && npm run test:stories && npm run test:e2e"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

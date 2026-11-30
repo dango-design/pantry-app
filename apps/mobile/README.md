@@ -98,7 +98,7 @@ files; screen agents must not edit them. If a screen needs a change there, say s
 | Shopping agent | `app/(tabs)/shopping/**`, `src/features/shopping/**` |
 | Plan agent | `app/(tabs)/plan/**`, `src/features/plan/**` |
 | Allergy agent | `app/(tabs)/check/**`, `src/features/allergy/**` |
-| Shell (shared) | `app/_layout.tsx`, `app/index.tsx`, `app/(tabs)/_layout.tsx`, `app/(auth)/**`, `app/settings/**`, `src/ui/**`, `src/hooks/**`, `src/foodOptions.ts`, `src/text.ts`, `src/data.ts`, `src/env.ts`, `src/authErrors.ts`, config files (`app.config.ts`, `package.json`, `tsconfig.json`, `eslint.config.js`, CI) |
+| Shell (shared) | `app/_layout.tsx`, `app/index.tsx`, `app/(tabs)/_layout.tsx`, `app/(auth)/**`, `app/settings/**`, `src/ui/**`, `src/hooks/**`, `src/foodOptions.ts`, `src/text.ts`, `src/data.ts`, `src/env.ts`, `src/authErrors.ts`, config files (`app.config.ts`, `package.json`, `tsconfig.json`, `eslint.config.js`, `jest.config.js`, CI), the test helpers in `test/` |
 
 Each tab folder has its own `_layout.tsx` (a Stack) that its owner may edit, for example to add a
 `Stack.Screen` with a title for a new screen. Each tab Stack sets `unstable_settings.anchor` to
@@ -198,7 +198,31 @@ Run from the repo root:
 |---------|--------------|
 | `npm run mobile` | Starts Expo (add `-- --tunnel` if the phone cannot connect) |
 | `npm run typecheck:mobile` | Type-checks this app |
+| `npm test` | Unit tests, this app's `*.test.ts` files included (Vitest) |
+| `npm run test:mobile` | This app's component tests, the `*.test.tsx` files (Jest) |
 | `npm run lint` | Lints the whole repo, this app included |
 
 In this folder: `npx expo export --platform android` bundles the app without a phone (CI does
 this), and `npx expo-doctor` checks the project setup.
+
+## Tests
+
+There are two kinds, and neither needs a phone or an emulator:
+
+- **Logic tests**, `<file>.test.ts` next to the file in `src/`. They run in Vitest with the
+  repo's other unit tests (`npm test`). Vitest runs in Node and cannot load React Native, so
+  `react-native` is replaced by `test/react-native-stub.ts`. Mock other Expo modules with
+  `vi.mock`.
+- **Component tests**, `*.test.tsx`. They run in Jest on jest-expo's React Native preset with
+  React Native Testing Library (`npm run test:mobile`). Shared pieces are tested next to their
+  file in `src/`. Screens and flows are tested in `test/screens/`: `openApp('/shopping')` from
+  `test/app.tsx` renders every route in `app/` in memory, in demo mode with the demo household,
+  and opens that route. Never put a test file in `app/`: expo-router would treat it as a route.
+
+`test/data.ts` puts the data layer in a given state, such as signed in and offline, for the sync
+banner. `test/jest-setup.ts` mocks AsyncStorage and NetInfo, and hides two warnings that are
+expected in tests.
+
+What these tests do not cover: the camera and barcode scanner, the photo picker, haptics,
+keyboard and gesture behaviour, and anything that only shows on a real device. Check those by hand
+in Expo Go.

@@ -65,7 +65,7 @@ describe('symbologyHint', () => {
 describe('toDetectedReviewItem', () => {
   it('uses what was saved last time for a product bought before', () => {
     const saved = memory({ name: 'Oat milk', category: 'beverages', storageLocation: 'refrigerator', unit: 'count', usualQuantity: 2, brand: 'Oatly' })
-    const row = toDetectedReviewItem({ name: 'Oat milk', category: 'dairy', quantity: 0, quantityUnit: 'count' }, 3, [saved], '2026-11-29')
+    const row = toDetectedReviewItem({ name: 'Oat milk', category: 'dairy', quantity: 0, quantityUnit: 'count', confidence: 0.9 }, 3, [saved], '2026-11-29')
     expect(row).toMatchObject({
       id: 'detected-3',
       name: 'Oat milk',
@@ -76,11 +76,11 @@ describe('toDetectedReviewItem', () => {
       purchaseDate: '2026-11-29',
       selected: true,
     })
-    expect(row.expirationDate > '2026-11-29').toBe(true)
+    expect(row.expirationDate! > '2026-11-29').toBe(true)
   })
 
   it("uses the scan's category for a name the food table does not know", () => {
-    const row = toDetectedReviewItem({ name: 'Qwzx blend', category: 'snacks', quantity: 1, quantityUnit: 'count' }, 0, [], '2026-11-29')
+    const row = toDetectedReviewItem({ name: 'Qwzx blend', category: 'snacks', quantity: 1, quantityUnit: 'count', confidence: 0.9 }, 0, [], '2026-11-29')
     expect(row.category).toBe('snacks')
     expect(row.quantity).toBe(1)
   })

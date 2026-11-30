@@ -33,6 +33,9 @@ jobs:
       # Fails if supabase/functions/_shared is out of date with packages/.
       - run: npm run check:shared
       - run: npm test
+      # Renders the phone app's screens and shared UI in Jest (jest-expo and
+      # React Native Testing Library). No device or emulator.
+      - run: npm run test:mobile
       - run: npm run build
       # Catches stories that no longer compile.
       - run: npm run build-storybook

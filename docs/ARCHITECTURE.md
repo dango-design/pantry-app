@@ -99,6 +99,7 @@ Run every command from the repo root.
 | `npm run check:shared` | Fails if `supabase/functions/_shared` is out of date |
 | `npm run mobile` | Starts Expo for the phone app (scan the QR code with Expo Go) |
 | `npm run typecheck:mobile` | Type-checks the phone app |
+| `npm run test:mobile` | Phone app component tests (Jest). Its logic tests run with `npm test`. |
 
 The web app reads `.env.local` from the repo root (`envDir` in `apps/web/vite.config.ts`).
 
