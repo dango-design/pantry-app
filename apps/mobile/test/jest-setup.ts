@@ -12,6 +12,11 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
 jest.mock('@react-native-community/netinfo', () => jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock'))
+// jest-expo's stand-in for expo-crypto returns undefined, so records made in a test would all lack an id
+jest.mock('expo-crypto', () => ({
+  ...jest.requireActual('expo-crypto'),
+  randomUUID: () => jest.requireActual('crypto').randomUUID(),
+}))
 
 // Warnings that are expected in tests and would hide real ones. Everything else still prints.
 const EXPECTED_WARNINGS = [

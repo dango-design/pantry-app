@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight, UtensilsCrossed } from 'lucide-react'
 import { usePantryStore } from '@pantry/data'
+import type { MealPlanEntry, Recipe } from '@pantry/core'
 import { todayDateString } from '@pantry/core/dates'
 
 // "Tonight: <recipe>" when today has a planned dinner
@@ -10,15 +11,16 @@ export function TonightBanner() {
 
   const dinners = mealPlan
     .filter((e) => e.date === today && e.slot === 'dinner' && e.status === 'planned')
-    .map((e) => recipes.find((r) => r.id === e.recipeId))
-    .filter((r) => r !== undefined)
+    .map((entry) => ({ entry, recipe: recipes.find((r) => r.id === entry.recipeId) }))
+    .filter((d): d is { entry: MealPlanEntry; recipe: Recipe } => d.recipe !== undefined)
 
   if (dinners.length === 0) return null
-  const [recipe, ...others] = dinners
+  const [{ entry, recipe }, ...others] = dinners
 
   return (
     <Link
-      to={`/recipe/${recipe.id}`}
+      // Linked to this meal, so "I made this" there checks it off
+      to={`/recipe/${recipe.id}?entry=${entry.id}`}
       className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-primary-soft border border-primary-muted text-sm hover:bg-primary-muted transition-colors"
     >
       <UtensilsCrossed className="h-4 w-4 text-primary flex-shrink-0" />

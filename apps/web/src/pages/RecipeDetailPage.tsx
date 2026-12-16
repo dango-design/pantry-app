@@ -6,17 +6,13 @@ import { IngredientMatchList, IngredientRing } from '@/components/recipes'
 import { AddToPlanSheet } from '@/components/plan'
 import { PageHeader, pageContainer } from '@/components/layout'
 import { usePantryStore } from '@pantry/data'
-import {
-  countRequiredIngredients,
-  matchRecipeToInventory,
-  type IngredientMatch,
-  type RecipeMatchResult,
-} from '@pantry/core/recipeMatching'
-import { convertQuantity, formatUnit, roundQuantity } from '@pantry/core/units'
+import { countRequiredIngredients, matchRecipeToInventory } from '@pantry/core/recipeMatching'
+import { findMealToCook, getCookAmounts, getPantryAmount } from '@pantry/core/cooking'
+import { formatUnit, roundQuantity } from '@pantry/core/units'
 import { cn } from '@/utils/cn'
-import type { MealPlanEntry, QuantityUnit, Recipe } from '@pantry/core'
+import type { QuantityUnit } from '@pantry/core'
 import { todayDateString } from '@pantry/core/dates'
-import { MEAL_SLOTS, formatMealTime, getScaleFactor } from '@pantry/core/mealPlan'
+import { formatMealTime, getScaleFactor } from '@pantry/core/mealPlan'
 import { CATEGORY_TONES } from '@pantry/core/constants'
 
 // "dinner today" -> "Dinner today"
@@ -28,41 +24,6 @@ interface SnackbarState {
   open: boolean
   message: string
   undoAction?: () => void
-}
-
-// How much of the matched pantry item an ingredient uses, in the pantry item's unit,
-// for `scale` times the recipe. null when the units can't be converted (e.g. 1 cup
-// of spinach from a 1 pack item).
-function getPantryAmount(match: IngredientMatch, scale = 1): number | null {
-  if (!match.matchedItem) return null
-  const converted = convertQuantity(
-    match.ingredient.quantity * scale, match.ingredient.unit, match.matchedItem.quantityUnit
-  )
-  if (converted === null) return null
-  return roundQuantity(Math.min(converted, match.matchedItem.quantity))
-}
-
-// Cook dialog amounts per ingredient index: prefilled only where the recipe unit converts
-// to the pantry unit. Otherwise left empty so nothing is deducted by guesswork.
-function getCookAmounts(recipe: Recipe, matchResult: RecipeMatchResult, scale: number): Record<number, string> {
-  const amounts: Record<number, string> = {}
-  for (const match of matchResult.availableIngredients) {
-    const amount = getPantryAmount(match, scale)
-    amounts[recipe.ingredients.indexOf(match.ingredient)] = amount === null ? '' : String(amount)
-  }
-  return amounts
-}
-
-// The planned meal that cooking this recipe checks off: the one passed in ?entry=<id>
-// (from the plan), else today's earliest planned meal of this recipe.
-function findPlanEntry(mealPlan: MealPlanEntry[], recipeId: string, entryId: string | null) {
-  const planned = mealPlan.filter((e) => e.recipeId === recipeId && e.status === 'planned')
-  const slotIndex = (e: MealPlanEntry) => MEAL_SLOTS.findIndex((s) => s.key === e.slot)
-  const today = todayDateString()
-  return (
-    planned.find((e) => e.id === entryId) ??
-    planned.filter((e) => e.date === today).sort((a, b) => slotIndex(a) - slotIndex(b))[0]
-  )
 }
 
 export function RecipeDetailPage() {
@@ -89,9 +50,10 @@ export function RecipeDetailPage() {
     return matchRecipeToInventory(recipe, inventory)
   }, [recipe, inventory])
 
+  // The planned meal that "I made this" checks off: ?entry=<id> from the plan, else today's
   const entryParam = searchParams.get('entry')
   const planEntry = useMemo(
-    () => (id ? findPlanEntry(mealPlan, id, entryParam) : undefined),
+    () => (id ? findMealToCook(mealPlan, id, entryParam) : undefined),
     [mealPlan, id, entryParam]
   )
   // Cooking for a planned meal uses that meal's servings
@@ -101,10 +63,10 @@ export function RecipeDetailPage() {
   // param so going back or reloading doesn't reopen it. ?entry stays for "I made this".
   useEffect(() => {
     if (searchParams.get('cook') !== '1') return
-    if (recipe && matchResult) {
-      setUsedAmounts(getCookAmounts(recipe, matchResult, scale))
-      setShowCookDialog(true)
-    }
+    // Keep the param until the recipe has loaded
+    if (!recipe || !matchResult) return
+    setUsedAmounts(getCookAmounts(recipe, matchResult, scale))
+    setShowCookDialog(true)
     const next = new URLSearchParams(searchParams)
     next.delete('cook')
     setSearchParams(next, { replace: true })

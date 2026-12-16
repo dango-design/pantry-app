@@ -35,7 +35,10 @@ export const MealEntryCard = memo(function MealEntryCard({
       <View style={styles.top}>
         <View style={styles.nameClip}>
           <Pressable
-            onPress={() => router.push(`/plan/recipe/${recipe.id}`)}
+            // A planned meal opens its recipe linked to this meal, so "I made this" there checks it off
+            onPress={() =>
+              router.push({ pathname: '/plan/recipe/[id]', params: { id: recipe.id, ...(isPlanned && { entry: entry.id }) } })
+            }
             accessibilityRole="button"
             accessibilityLabel={`Open ${recipe.name}`}
             android_ripple={{ color: colors.ripple }}
