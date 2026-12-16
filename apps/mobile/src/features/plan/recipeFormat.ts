@@ -29,7 +29,10 @@ export function formatIngredient(ingredient: RecipeIngredient, factor = 1): stri
   return `${formatQuantity(ingredient.quantity * factor, ingredient.unit)} ${ingredient.name}`
 }
 
-/** How much to scale a recipe's amounts to cook `servings` portions */
+/**
+ * How much to scale a recipe's amounts to cook `servings` portions. Like getScaleFactor in
+ * @pantry/core/mealPlan, a recipe without a serving count is one batch per serving.
+ */
 export function servingsFactor(recipe: Recipe, servings: number): number {
-  return recipe.servings ? servings / recipe.servings : 1
+  return servings / (recipe.servings || 1)
 }

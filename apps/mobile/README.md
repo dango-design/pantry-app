@@ -126,9 +126,9 @@ To open another tab's screen, push its path as a string, for example
 | `/pantry/staple` (`?name=`) | `app/(tabs)/pantry/staple.tsx` | Pantry |
 | `/plan` (week plan) | `app/(tabs)/plan/index.tsx` | Plan |
 | `/plan/recipes` | `app/(tabs)/plan/recipes.tsx` | Plan |
-| `/plan/recipe/[id]` | `app/(tabs)/plan/recipe/[id].tsx` | Plan |
+| `/plan/recipe/[id]` (`?entry=` optional, the planned meal) | `app/(tabs)/plan/recipe/[id].tsx` | Plan |
 | `/plan/recipe/edit` (`?id=` optional) | `app/(tabs)/plan/recipe/edit.tsx` | Plan |
-| `/plan/recipe/cook` (`?id=`) | `app/(tabs)/plan/recipe/cook.tsx` | Plan |
+| `/plan/recipe/cook` (`?id=`, optional `&entry=` and `&servings=`) | `app/(tabs)/plan/recipe/cook.tsx` | Plan |
 | `/shopping` | `app/(tabs)/shopping/index.tsx` | Shopping |
 | `/shopping/edit` (`?id=`) | `app/(tabs)/shopping/edit.tsx` | Shopping |
 | `/shopping/put-away` | `app/(tabs)/shopping/put-away.tsx` | Shopping |

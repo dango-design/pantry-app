@@ -1,46 +1,38 @@
 // "I made this": how much of each pantry item the recipe used. Done cooking takes those amounts out of
-// the pantry and counts the recipe as cooked; the snackbar on the recipe page can undo both.
+// the pantry, counts the recipe as cooked and checks off the planned meal it was cooked for; the
+// snackbar on the screen you came from can undo all three.
 // Like the web app's cook dialog. A full screen rather than a sheet, so the number fields stay above
-// the keyboard. /plan/recipe/cook?id=<recipe>&servings=<n>
+// the keyboard. /plan/recipe/cook?id=<recipe>&entry=<planned meal>&servings=<n>
+// Without `entry` it is today's planned meal of the recipe, if there is one. Without `servings` it is
+// that meal's servings, or else the recipe's.
 
 import { useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { usePantryStore } from '@pantry/data'
-import { matchRecipeToInventory, type IngredientMatch } from '@pantry/core/recipeMatching'
-import { convertQuantity, formatUnit, roundQuantity } from '@pantry/core/units'
+import { findMealToCook, getCookAmounts, getPantryAmount } from '@pantry/core/cooking'
+import { formatMealTime } from '@pantry/core/mealPlan'
+import { matchRecipeToInventory } from '@pantry/core/recipeMatching'
+import { formatUnit } from '@pantry/core/units'
 import { Button, Card, EmptyState, Screen, Text, TextField, colors, showSnackbar, spacing } from '@/ui'
-import { formatIngredient, servingsFactor } from '@/features/plan'
-
-// How much of the matched pantry item an ingredient uses, in the pantry item's unit.
-// null when the units can't be converted (e.g. 1 cup of spinach from a 1 pack item).
-function getPantryAmount(match: IngredientMatch, factor: number): number | null {
-  if (!match.matchedItem) return null
-  const converted = convertQuantity(match.ingredient.quantity * factor, match.ingredient.unit, match.matchedItem.quantityUnit)
-  if (converted === null) return null
-  return roundQuantity(Math.min(converted, match.matchedItem.quantity))
-}
+import { capitalize, formatIngredient, plural, servingsFactor } from '@/features/plan'
 
 export default function CookScreen() {
-  const { id, servings } = useLocalSearchParams<{ id: string; servings?: string }>()
+  const { id, entry, servings } = useLocalSearchParams<{ id: string; entry?: string; servings?: string }>()
   const recipe = usePantryStore((s) => s.recipes.find((r) => r.id === id))
   const inventory = usePantryStore((s) => s.inventory)
 
   // Matched against the pantry once, so the list does not shift while you type
   const [matchResult] = useState(() => (recipe ? matchRecipeToInventory(recipe, inventory) : null))
-  const factor = recipe ? servingsFactor(recipe, Number(servings) || recipe.servings || 1) : 1
+  // The planned meal this checks off, also looked up once
+  const [planEntry] = useState(() => findMealToCook(usePantryStore.getState().mealPlan, id, entry))
+  const cookedServings = Number(servings) || planEntry?.servings || recipe?.servings || 1
+  const factor = recipe ? servingsFactor(recipe, cookedServings) : 1
 
-  // Amount used per ingredient index, in the matched pantry item's unit. Prefilled only where the
-  // recipe unit converts to the pantry unit, so nothing is taken out by guesswork.
-  const [usedAmounts, setUsedAmounts] = useState<Record<number, string>>(() => {
-    const amounts: Record<number, string> = {}
-    if (!recipe || !matchResult) return amounts
-    for (const match of matchResult.availableIngredients) {
-      const amount = getPantryAmount(match, factor)
-      amounts[recipe.ingredients.indexOf(match.ingredient)] = amount === null ? '' : String(amount)
-    }
-    return amounts
-  })
+  // Amount used per ingredient index, in the matched pantry item's unit
+  const [usedAmounts, setUsedAmounts] = useState<Record<number, string>>(() =>
+    recipe && matchResult ? getCookAmounts(recipe, matchResult, factor) : {}
+  )
 
   const matchByIngredient = useMemo(
     () => new Map(matchResult?.availableIngredients.map((m) => [m.ingredient, m]) ?? []),
@@ -56,7 +48,7 @@ export default function CookScreen() {
   }
 
   const handleCook = () => {
-    const { consumeItem, markRecipeCooked } = usePantryStore.getState()
+    const { consumeItem, markRecipeCooked, updateMealPlanEntry } = usePantryStore.getState()
     // Quantities before cooking, for undo
     const previousQuantities = new Map<string, number>()
     for (const match of matchResult.availableIngredients) {
@@ -73,14 +65,20 @@ export default function CookScreen() {
 
     const before = { timesCooked: recipe.timesCooked, lastCookedAt: recipe.lastCookedAt }
     markRecipeCooked(recipe.id)
+    if (planEntry) updateMealPlanEntry(planEntry.id, { status: 'cooked' })
     router.back()
-    showSnackbar(`Marked "${recipe.name}" as cooked!`, {
+    const message = planEntry
+      ? `Marked "${recipe.name}" as cooked for ${formatMealTime(planEntry.date, planEntry.slot)}`
+      : `Marked "${recipe.name}" as cooked!`
+    showSnackbar(message, {
       undo: () => {
         const { updateItem, updateRecipe } = usePantryStore.getState()
         for (const [itemId, quantity] of previousQuantities) {
           updateItem(itemId, { quantity, status: 'active', consumedAt: undefined })
         }
         updateRecipe(recipe.id, before)
+        // Put the meal back on the plan
+        if (planEntry) updateMealPlanEntry(planEntry.id, { status: 'planned' })
       },
     })
   }
@@ -95,6 +93,11 @@ export default function CookScreen() {
       }
     >
       <Text variant="subheading">{recipe.name}</Text>
+      {planEntry ? (
+        <Text variant="body">
+          {capitalize(formatMealTime(planEntry.date, planEntry.slot))}, {plural(cookedServings, 'serving')}
+        </Text>
+      ) : null}
       <Text variant="body" tone="secondary">
         How much did you use? We&apos;ll deduct it from your pantry.
       </Text>

@@ -9,6 +9,8 @@ export interface MealActionsSheetProps {
   entry: MealPlanEntry | null
   recipe: Recipe | undefined
   onClose: () => void
+  /** Open the cook screen for this meal */
+  onCook: (entry: MealPlanEntry) => void
   onStatusChange: (entry: MealPlanEntry, status: MealPlanStatus) => void
   onMoveToDate: (entry: MealPlanEntry, date: string) => void
   onOpenMove: (entry: MealPlanEntry) => void
@@ -19,6 +21,7 @@ export function MealActionsSheet({
   entry,
   recipe,
   onClose,
+  onCook,
   onStatusChange,
   onMoveToDate,
   onOpenMove,
@@ -38,7 +41,8 @@ export function MealActionsSheet({
 
     actions.push(
       isPlanned
-        ? { label: 'Mark as cooked', icon: 'checkmark-circle-outline', onPress: () => onStatusChange(shown, 'cooked') }
+        ? // Goes through the cook screen, so the pantry gets deducted
+          { label: 'Mark as cooked…', icon: 'checkmark-circle-outline', onPress: () => onCook(shown) }
         : { label: 'Back to planned', icon: 'refresh-outline', onPress: () => onStatusChange(shown, 'planned') }
     )
     if (canMove) {

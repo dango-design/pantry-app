@@ -268,6 +268,9 @@ export default function PlanScreen() {
         entry={menuEntry}
         recipe={menuEntry ? recipesById.get(menuEntry.recipeId) : undefined}
         onClose={() => setMenuEntry(null)}
+        onCook={(entry) =>
+          router.push({ pathname: '/plan/recipe/cook', params: { id: entry.recipeId, entry: entry.id } })
+        }
         onStatusChange={handleStatusChange}
         onMoveToDate={(entry, date) => moveEntry(entry, date, entry.slot)}
         onOpenMove={setMoveEntryTarget}
