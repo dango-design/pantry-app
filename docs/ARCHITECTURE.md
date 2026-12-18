@@ -215,11 +215,11 @@ only lets a person insert rows they added, so one member could not upsert anothe
 
 ### Missing tables
 
-Until `20261128000200_sync_tables.sql` is applied, requests to `staples`, `meal_plan_entries` and
-the three allergy tables fail with PGRST205. The engine keeps those rows on the device and in the
-outbox, skips their realtime channels, reports the tables once in `useSyncStatus().missingTables`
-and one console warning each, and keeps syncing the other tables. The same goes for the new
-`food_items.gtin` column: rows are written without it and the local value is kept.
+The app may be released before a new table's migration is applied. Requests to that table then
+fail with PGRST205. The engine keeps its rows on the device and in the outbox, skips its realtime
+channel, reports it in `useSyncStatus().missingTables` and in one console warning, and keeps
+syncing the other tables. A new column listed in `optionalColumns` works the same way: rows are
+written without it and the local value is kept.
 
 ### Adding a synced table
 
@@ -234,7 +234,8 @@ and one console warning each, and keeps syncing the other tables. The same goes 
 5. Add an entry to `TABLES` in `packages/data/src/sync/tables.ts`, after any table it references.
    Add a row of the new kind to `addOneOfEach` in `supabase/tests/sync.test.ts`, with every
    optional field set, so the test checks it against the real database.
-6. If the table is new on the hosted project, set `newTable: true` until it is applied.
+6. Apply the migration to the hosted project (see `supabase/README.md`). Until then the table's
+   rows stay on each device, as described in "Missing tables".
 
 ### Known limits
 
