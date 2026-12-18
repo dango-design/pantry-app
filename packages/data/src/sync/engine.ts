@@ -438,7 +438,7 @@ export class SyncEngine {
     }
     this.warnOnce(
       `table:${table}`,
-      `pantry.${table} does not exist in the database yet. Its data stays on this device until the migration 20261128000200_sync_tables.sql is applied.`,
+      `pantry.${table} does not exist in the database yet. Its data stays on this device until the migration that adds the table is applied.`,
     )
   }
 
