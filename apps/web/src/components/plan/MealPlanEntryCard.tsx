@@ -52,9 +52,13 @@ export function MealPlanEntryCard({
   const nextDayName = formatRelativeDayInline(nextDay)
   const nextDayLabel = /^(today|tomorrow)$/.test(nextDayName) ? `Move to ${nextDayName}` : 'Move to next day'
 
+  // A planned meal opens its recipe linked to this entry, so "I made this" there checks it off
+  const recipePath = isPlanned ? `/recipe/${recipe.id}?entry=${entry.id}` : `/recipe/${recipe.id}`
+
   const menuItems: { label: string; icon: typeof Check; onClick: () => void; danger?: boolean }[] = [
     isPlanned
-      ? { label: 'Mark as cooked', icon: Check, onClick: () => onStatusChange('cooked') }
+      ? // Goes through the recipe's cook dialog so the pantry gets deducted
+        { label: 'Mark as cooked…', icon: Check, onClick: () => navigate(`${recipePath}&cook=1`) }
       : { label: 'Back to planned', icon: RotateCcw, onClick: () => onStatusChange('planned') },
     ...(canMove
       ? [
@@ -95,7 +99,7 @@ export function MealPlanEntryCard({
       <div className="flex-1 min-w-0">
         <div className="flex items-start gap-2">
           <button
-            onClick={() => navigate(`/recipe/${recipe.id}`)}
+            onClick={() => navigate(recipePath)}
             className="flex-1 min-w-0 text-left"
           >
             <p

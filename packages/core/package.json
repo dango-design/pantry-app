@@ -21,6 +21,7 @@
     "./productCategory": "./src/productCategory.ts",
     "./mealPlan": "./src/mealPlan.ts",
     "./recipeMatching": "./src/recipeMatching.ts",
+    "./cooking": "./src/cooking.ts",
     "./pantryMatch": "./src/pantryMatch.ts",
     "./stock": "./src/stock.ts",
     "./stockDisplay": "./src/stockDisplay.ts",

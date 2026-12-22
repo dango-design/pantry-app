@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { usePantryStore } from '@pantry/data'
 import { todayDateString } from '@pantry/core/dates'
-import type { Recipe } from '@pantry/core'
+import type { MealPlanEntry, Recipe } from '@pantry/core'
 import { Icon, Text, colors, radii, spacing } from '@/ui'
 
 export function TonightBanner() {
@@ -17,18 +17,19 @@ export function TonightBanner() {
     () =>
       mealPlan
         .filter((e) => e.date === today && e.slot === 'dinner' && e.status === 'planned')
-        .map((e) => recipes.find((r) => r.id === e.recipeId))
-        .filter((r): r is Recipe => r !== undefined),
+        .map((entry) => ({ entry, recipe: recipes.find((r) => r.id === entry.recipeId) }))
+        .filter((d): d is { entry: MealPlanEntry; recipe: Recipe } => d.recipe !== undefined),
     [mealPlan, recipes, today]
   )
 
   if (dinners.length === 0) return null
-  const [recipe, ...others] = dinners
+  const [{ entry, recipe }, ...others] = dinners
 
   return (
     <View style={styles.clip}>
       <Pressable
-        onPress={() => router.push(`/plan/recipe/${recipe.id}`)}
+        // Linked to this meal, so "I made this" there checks it off
+        onPress={() => router.push({ pathname: '/plan/recipe/[id]', params: { id: recipe.id, entry: entry.id } })}
         accessibilityRole="button"
         accessibilityLabel={`Tonight: ${recipe.name}${others.length > 0 ? `, and ${others.length} more` : ''}`}
         android_ripple={{ color: colors.ripple }}

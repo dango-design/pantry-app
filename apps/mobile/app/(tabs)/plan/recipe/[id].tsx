@@ -2,11 +2,14 @@
 // actions to add missing items to the list, cook it, plan it, favorite, edit or delete it.
 // Like the web recipe page. The servings stepper is phone-only: it scales the amounts shown and the
 // amounts put on the shopping list.
+// /plan/recipe/<id>?entry=<planned meal> when opened from the plan: it starts at that meal's servings,
+// and "I made this" checks the meal off. Without `entry`, today's planned meal of the recipe is used.
 
 import { useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { usePantryStore } from '@pantry/data'
+import { findMealToCook } from '@pantry/core/cooking'
 import { todayDateString } from '@pantry/core/dates'
 import { formatMealTime } from '@pantry/core/mealPlan'
 import { countRequiredIngredients, matchRecipeToInventory } from '@pantry/core/recipeMatching'
@@ -46,7 +49,7 @@ import {
 const FOOTER_HEIGHT = 72
 
 export default function RecipeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, entry: entryId } = useLocalSearchParams<{ id: string; entry?: string }>()
   const recipe = usePantryStore((s) => s.recipes.find((r) => r.id === id))
   const inventory = usePantryStore((s) => s.inventory)
   const mealPlan = usePantryStore((s) => s.mealPlan)
@@ -65,6 +68,9 @@ export default function RecipeScreen() {
     const all = [...matchResult.availableIngredients, ...matchResult.missingIngredients]
     return recipe.ingredients.map((ing) => all.find((m) => m.ingredient === ing)!).filter(Boolean)
   }, [recipe, matchResult])
+
+  // The planned meal that "I made this" checks off
+  const planEntry = useMemo(() => findMealToCook(mealPlan, id, entryId), [mealPlan, id, entryId])
 
   // Upcoming planned meals for this recipe
   const upcomingPlans = useMemo(() => {
@@ -88,8 +94,15 @@ export default function RecipeScreen() {
     )
   }
 
-  const shownServings = servings ?? recipe.servings ?? 1
+  const shownServings = servings ?? planEntry?.servings ?? recipe.servings ?? 1
   const factor = servingsFactor(recipe, shownServings)
+  // Says why the amounts differ from the recipe's own
+  const servingsLabel =
+    planEntry && shownServings === planEntry.servings
+      ? `For ${formatMealTime(planEntry.date, planEntry.slot)}`
+      : recipe.servings && shownServings !== recipe.servings
+        ? `Scaled from ${recipe.servings}`
+        : 'Servings'
   const { have, total } = countRequiredIngredients(matchResult)
   const requiredMissing = matchResult.missingIngredients.filter((m) => !m.ingredient.isOptional)
 
@@ -168,7 +181,10 @@ export default function RecipeScreen() {
               title="I made this"
               icon="flame-outline"
               onPress={() =>
-                router.push({ pathname: '/plan/recipe/cook', params: { id: recipe.id, servings: String(shownServings) } })
+                router.push({
+                  pathname: '/plan/recipe/cook',
+                  params: { id: recipe.id, servings: String(shownServings), ...(planEntry && { entry: planEntry.id }) },
+                })
               }
               style={styles.footerButton}
               fullWidth
@@ -249,10 +265,10 @@ export default function RecipeScreen() {
               Ingredients ({recipe.ingredients.length})
             </Text>
           </View>
-          {recipe.servings ? (
+          {recipe.servings || planEntry ? (
             <View style={styles.servingsRow}>
               <Text variant="body" tone="secondary" style={styles.fill}>
-                {shownServings === recipe.servings ? 'Servings' : `Scaled from ${recipe.servings}`}
+                {servingsLabel}
               </Text>
               <Stepper
                 value={shownServings}

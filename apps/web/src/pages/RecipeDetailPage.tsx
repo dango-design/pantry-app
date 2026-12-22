@@ -1,17 +1,18 @@
-import { useState, useMemo } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState, useMemo } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Heart, Clock, Users, ChefHat, Edit2, Trash2, CookingPot, ShoppingCart, CalendarDays, Plus } from 'lucide-react'
 import { Button, Card, CardContent, Dialog, DialogActions, Snackbar } from '@/components/common'
 import { IngredientMatchList, IngredientRing } from '@/components/recipes'
 import { AddToPlanSheet } from '@/components/plan'
 import { PageHeader, pageContainer } from '@/components/layout'
 import { usePantryStore } from '@pantry/data'
-import { countRequiredIngredients, matchRecipeToInventory, type IngredientMatch } from '@pantry/core/recipeMatching'
-import { convertQuantity, formatUnit, roundQuantity } from '@pantry/core/units'
+import { countRequiredIngredients, matchRecipeToInventory } from '@pantry/core/recipeMatching'
+import { findMealToCook, getCookAmounts, getPantryAmount } from '@pantry/core/cooking'
+import { formatUnit, roundQuantity } from '@pantry/core/units'
 import { cn } from '@/utils/cn'
 import type { QuantityUnit } from '@pantry/core'
 import { todayDateString } from '@pantry/core/dates'
-import { formatMealTime } from '@pantry/core/mealPlan'
+import { formatMealTime, getScaleFactor } from '@pantry/core/mealPlan'
 import { CATEGORY_TONES } from '@pantry/core/constants'
 
 // "dinner today" -> "Dinner today"
@@ -25,21 +26,13 @@ interface SnackbarState {
   undoAction?: () => void
 }
 
-// How much of the matched pantry item an ingredient uses, in the pantry item's unit.
-// null when the units can't be converted (e.g. 1 cup of spinach from a 1 pack item).
-function getPantryAmount(match: IngredientMatch): number | null {
-  if (!match.matchedItem) return null
-  const converted = convertQuantity(match.ingredient.quantity, match.ingredient.unit, match.matchedItem.quantityUnit)
-  if (converted === null) return null
-  return roundQuantity(Math.min(converted, match.matchedItem.quantity))
-}
-
 export function RecipeDetailPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const {
     recipes, inventory, toggleRecipeFavorite, markRecipeCooked,
-    deleteRecipe, consumeItem, addShoppingItem, updateItem,
+    deleteRecipe, consumeItem, addShoppingItem, updateItem, updateMealPlanEntry,
   } = usePantryStore()
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
@@ -56,6 +49,28 @@ export function RecipeDetailPage() {
     if (!recipe) return null
     return matchRecipeToInventory(recipe, inventory)
   }, [recipe, inventory])
+
+  // The planned meal that "I made this" checks off: ?entry=<id> from the plan, else today's
+  const entryParam = searchParams.get('entry')
+  const planEntry = useMemo(
+    () => (id ? findMealToCook(mealPlan, id, entryParam) : undefined),
+    [mealPlan, id, entryParam]
+  )
+  // Cooking for a planned meal uses that meal's servings
+  const scale = recipe && planEntry ? getScaleFactor(planEntry, recipe) : 1
+
+  // ?cook=1 (from "Mark as cooked" on the plan) opens the cook dialog, then drops the
+  // param so going back or reloading doesn't reopen it. ?entry stays for "I made this".
+  useEffect(() => {
+    if (searchParams.get('cook') !== '1') return
+    // Keep the param until the recipe has loaded
+    if (!recipe || !matchResult) return
+    setUsedAmounts(getCookAmounts(recipe, matchResult, scale))
+    setShowCookDialog(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('cook')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams, recipe, matchResult, scale])
 
   // Upcoming planned meals for this recipe
   const upcomingPlans = useMemo(() => {
@@ -83,16 +98,9 @@ export function RecipeDetailPage() {
     navigate('/recipes')
   }
 
-  // Initialize cook dialog: prefill amounts only where the recipe unit converts
-  // to the pantry unit. Otherwise leave it empty so nothing is deducted by guesswork.
   const handleOpenCookDialog = () => {
     if (!matchResult) return
-    const amounts: Record<number, string> = {}
-    for (const match of matchResult.availableIngredients) {
-      const amount = getPantryAmount(match)
-      amounts[recipe.ingredients.indexOf(match.ingredient)] = amount === null ? '' : String(amount)
-    }
-    setUsedAmounts(amounts)
+    setUsedAmounts(getCookAmounts(recipe, matchResult, scale))
     setShowCookDialog(true)
   }
 
@@ -114,11 +122,16 @@ export function RecipeDetailPage() {
     }
 
     markRecipeCooked(recipe.id)
+    // Check off the planned meal this was cooked for
+    const cookedEntry = planEntry
+    if (cookedEntry) updateMealPlanEntry(cookedEntry.id, { status: 'cooked' })
     setShowCookDialog(false)
 
     setSnackbar({
       open: true,
-      message: `Marked "${recipe.name}" as cooked!`,
+      message: cookedEntry
+        ? `Marked "${recipe.name}" as cooked for ${formatMealTime(cookedEntry.date, cookedEntry.slot)}`
+        : `Marked "${recipe.name}" as cooked!`,
       undoAction: () => {
         // Restore consumed inventory items
         for (const [itemId, previousQuantity] of previousQuantities) {
@@ -129,6 +142,8 @@ export function RecipeDetailPage() {
           timesCooked: Math.max(0, recipe.timesCooked),
           lastCookedAt: recipe.lastCookedAt,
         })
+        // Put the meal back on the plan
+        if (cookedEntry) updateMealPlanEntry(cookedEntry.id, { status: 'planned' })
       },
     })
   }
@@ -426,7 +441,11 @@ export function RecipeDetailPage() {
         open={showCookDialog}
         onClose={() => setShowCookDialog(false)}
         title="I made this!"
-        description="How much did you use? We'll deduct it from your pantry."
+        description={
+          (planEntry
+            ? `${capitalize(formatMealTime(planEntry.date, planEntry.slot))}, ${planEntry.servings} serving${planEntry.servings !== 1 ? 's' : ''}. `
+            : '') + "How much did you use? We'll deduct it from your pantry."
+        }
       >
         <div className="space-y-1 max-h-80 overflow-y-auto">
           {recipe.ingredients.map((ingredient, index) => {
@@ -434,7 +453,8 @@ export function RecipeDetailPage() {
               (a) => a.ingredient === ingredient
             )
             const pantryItem = match?.matchedItem
-            const ingredientLabel = `${ingredient.quantity} ${ingredient.unit} ${ingredient.name}`
+            // Scaled to the planned meal's servings
+            const ingredientLabel = `${roundQuantity(ingredient.quantity * scale)} ${ingredient.unit} ${ingredient.name}`
 
             if (!match || !pantryItem) {
               return (
