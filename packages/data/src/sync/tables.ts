@@ -47,8 +47,6 @@ export interface TableSpec {
    * device only, and a row read from the server keeps the local value.
    */
   optionalColumns?: Record<string, string>
-  /** Added by 20261128000200_sync_tables.sql. Until it is applied, requests fail and the local rows are kept. */
-  newTable?: boolean
 }
 
 function spec<Item extends { id: string }, Row extends AnyRow>(s: {
@@ -61,7 +59,6 @@ function spec<Item extends { id: string }, Row extends AnyRow>(s: {
   order: TableSpec['order']
   insertOwnerColumn?: string
   optionalColumns?: Record<string, string>
-  newTable?: boolean
 }): TableSpec {
   return s as unknown as TableSpec
 }
@@ -88,32 +85,27 @@ export const TABLES: TableSpec[] = [
     table: 'meal_plan_entries', store: 'pantry', key: 'mealPlan',
     toRow: m.mealPlanEntryToRow, fromRow: m.mealPlanEntryFromRow,
     scopeColumn: 'household_id', order: { column: 'created_at', ascending: true },
-    newTable: true,
   }),
   spec({
     table: 'staples', store: 'pantry', key: 'staples',
     toRow: m.stapleToRow, fromRow: m.stapleFromRow,
     scopeColumn: 'household_id', order: { column: 'created_at', ascending: true },
-    newTable: true,
   }),
   spec({
     table: 'allergy_profiles', store: 'allergy', key: 'profiles',
     toRow: m.allergyProfileToRow, fromRow: m.allergyProfileFromRow,
     scopeColumn: 'household_id', order: { column: 'created_at', ascending: true },
-    newTable: true,
   }),
   spec({
     table: 'allergy_saved_products', store: 'allergy', key: 'saved',
     toRow: m.savedProductToRow, fromRow: m.savedProductFromRow,
     // The store keeps the newest first
     scopeColumn: 'household_id', order: { column: 'created_at', ascending: false },
-    newTable: true,
   }),
   spec({
     table: 'allergy_scans', store: 'allergy', key: 'scans',
     toRow: m.scanToRow, fromRow: m.scanFromRow,
     scopeColumn: 'household_id', order: { column: 'scanned_at', ascending: false },
-    newTable: true,
   }),
 ]
 
