@@ -6,7 +6,7 @@
 // name ("2 milk", "chicken 3 lb"). Every typed add gets a heads-up first when the item is
 // already on the list or at home; adding again (or "Add anyway") adds it.
 
-import { useMemo, useState, type ComponentRef, type Ref } from 'react'
+import { useEffect, useMemo, useState, type ComponentRef, type Ref } from 'react'
 import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { usePantryStore } from '@pantry/data'
 import { describeStock } from '@pantry/core/pantryMatch'
@@ -58,6 +58,18 @@ export function QuickAddBar({ inputRef }: QuickAddBarProps) {
   const isTyping = text.trim() !== ''
   // A note hides the suggestions: they would push it out of sight
   const showSuggestions = isTyping && !note && suggestions.length > 0
+
+  // What a screen reader says for the note: its title, then the detail line if it has one
+  const noteSpeech = note && (note.kind === 'on_list' ? 'Already on your list' : `You have ${note.name} at home, ${note.detail}`)
+
+  // iOS only: asks VoiceOver to read the note out when it appears, because iOS ignores
+  // accessibilityLiveRegion. Android must not run this: TalkBack already reads the note out and
+  // would say it twice.
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || !noteSpeech) return
+    // queue: wait for current speech, such as the keyboard or the button that was pressed
+    AccessibilityInfo.announceForAccessibilityWithOptions(noteSpeech, { queue: true })
+  }, [noteSpeech])
 
   /**
    * Adds the item, unless it is already on the list or at home. Then it shows a note instead,
@@ -182,6 +194,7 @@ export function QuickAddBar({ inputRef }: QuickAddBarProps) {
       )}
 
       {note && (
+        // The live region is for Android. The effect above covers iOS.
         <View style={styles.note} accessibilityLiveRegion="polite">
           <Icon name="information-circle-outline" size={18} color={colors.warning} />
           <View style={styles.noteText}>

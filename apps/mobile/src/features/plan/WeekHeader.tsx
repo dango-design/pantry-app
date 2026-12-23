@@ -1,6 +1,7 @@
 // The week switcher at the top of the plan, and the "Shop for the week" button under it.
 
-import { Platform, Pressable, StyleSheet, View } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { Chip, Icon, IconButton, Text, cardShadow, colors, radii, spacing } from '@/ui'
 
 export interface WeekSwitcherProps {
@@ -13,10 +14,27 @@ export interface WeekSwitcherProps {
 }
 
 export function WeekSwitcher({ title, range, isCurrentWeek, onPrevious, onNext, onThisWeek }: WeekSwitcherProps) {
+  // What a screen reader says after a week change. For weeks further off than last or next week,
+  // the title is the date range, so it is said once.
+  const spoken = title === range ? title : `${title}, ${range}`
+  const lastSpoken = useRef(spoken)
+
+  // iOS only: asks VoiceOver to read the new week out when it changes, because iOS ignores
+  // accessibilityLiveRegion. The week shown when the screen first loads is not announced.
+  // Android must not run this: TalkBack already reads the title out and would say it twice.
+  useEffect(() => {
+    if (spoken === lastSpoken.current) return
+    lastSpoken.current = spoken
+    if (Platform.OS !== 'ios') return
+    // queue: wait for current speech, such as the button that was pressed
+    AccessibilityInfo.announceForAccessibilityWithOptions(spoken, { queue: true })
+  }, [spoken])
+
   return (
     <View style={styles.switcherWrap}>
       <View style={styles.switcher}>
         <IconButton icon="chevron-back" accessibilityLabel="Previous week" onPress={onPrevious} color={colors.neutral[600]} />
+        {/* The live region is for Android. The effect above covers iOS. */}
         <Text variant="body" align="center" numberOfLines={1} style={styles.title} accessibilityLiveRegion="polite">
           <Text variant="bodyStrong">{title}</Text>
           <Text tone="secondary"> · {range}</Text>
